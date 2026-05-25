@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('../partials/header') %>
+    <title>Painel Administrativo | Shalumoplaces</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .sidebar {
+            width: var(--sidebar-width); height: 100vh; position: fixed;
+            background: var(--brand-dark); color: #fff; padding: 2rem 1.5rem; z-index: 1050;
+            transition: transform 0.3s ease;
+        }
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+        .nav-pills .nav-link {
+            color: #adb5bd; font-family: var(--font-secondary); border-radius: 12px; padding: 12px 15px; margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+        .nav-pills .nav-link.active { background-color: var(--brand-red); color: white; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3); }
+        .nav-pills .nav-link:hover:not(.active) { background-color: rgba(255,255,255,0.1); color: white; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="mb-5 px-2">
+            <h3 class="fw-bold text-white mb-0" style="font-family: var(--font-secondary);">Shalumoplaces</h3>
+            <small class="text-danger fw-bold">CENTRAL ADMIN</small>
+        </div>
+        
+        <ul class="nav nav-pills flex-column" id="adminTabs">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#pane-monitor"><i class="fas fa-chart-line me-2"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-usuarios"><i class="fas fa-users me-2"></i>Gerir Usuários</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-servicos"><i class="fas fa-tools me-2"></i>Serviços</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-pagamentos"><i class="fas fa-credit-card me-2"></i>Pagamentos</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-relatorios"><i class="fas fa-chart-bar me-2"></i>Relatórios</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-conteudo"><i class="fas fa-image me-2"></i>Conteúdo</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-configuracoes"><i class="fas fa-cog me-2"></i>Configurações</a></li>
+        </ul>
+        
+        <div class="mt-auto">
+            <button onclick="logout()" class="btn btn-outline-light btn-sm w-100 mt-3 rounded-pill fw-bold"><i class="fas fa-sign-out-alt me-2"></i>Sair</button>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <!-- HEADER -->
+        <nav class="navbar px-4 py-3 bg-white border-bottom sticky-top">
+            <div class="container-fluid p-0">
+                <button class="btn btn-light d-lg-none me-3" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h5 class="fw-bold mb-0">Painel Administrativo</h5>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="text-muted small"><i class="fas fa-clock me-1"></i><span id="relogio"></span></span>
+                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px; font-weight:bold;">AD</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO DINÂMICO -->
+        <div class="tab-content p-4 p-md-5">
+            
+            <!-- ABA 1: DASHBOARD -->
+            <div class="tab-pane fade show active" id="pane-monitor">
+                <h2 class="fw-bold mb-4" style="font-family: var(--font-secondary);"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Geral</h2>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-users fa-2x text-danger mb-3"></i><h6 class="text-muted">Total Usuários</h6><h3 class="fw-bold" id="total-usuarios">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-briefcase fa-2x text-danger mb-3"></i><h6 class="text-muted">Prestadores</h6><h3 class="fw-bold" id="total-prestadores">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-tools fa-2x text-danger mb-3"></i><h6 class="text-muted">Serviços Ativos</h6><h3 class="fw-bold" id="total-servicos">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-chart-line fa-2x text-danger mb-3"></i><h6 class="text-muted">Receita Total</h6><h3 class="fw-bold text-success" id="total-receita">0 MT</h3></div></div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5 class="fw-bold mb-3">📊 Serviços por Status</h5>
+                            <canvas id="chartServicos" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5 class="fw-bold mb-3">💰 Receita por Método de Pagamento</h5>
+                            <canvas id="chartPagamentos" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: GERIR USUÁRIOS -->
+            <div class="tab-pane fade" id="pane-usuarios">
+                <h2 class="fw-bold mb-4"><i class="fas fa-users me-2"></i>Gestão de Usuários</h2>
+                
+                <ul class="nav nav-tabs mb-4">
+                    <li class="nav-item"><button class="nav-link active" onclick="filtrarUsuarios('todos')">Todos</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('cliente')">Clientes</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('prestador')">Prestadores</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('suspensos')">Suspensos</button></li>
+                </ul>
+
+                <div class="table-container bg-white p-3 rounded-4 shadow-sm">
+                    <table class="table align-middle mb-0" id="tabela-usuarios">
+                        <thead class="bg-light">
+                            <tr><th>Avatar</th><th>Nome</th><th>Tipo</th><th>WhatsApp</th><th>Status</th><th>Data Registro</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="lista-usuarios"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA 3: SERVIÇOS -->
+            <div class="tab-pane fade" id="pane-servicos">
+                <h2 class="fw-bold mb-4"><i class="fas fa-tools me-2"></i>Moderação de Serviços</h2>
+                <div id="lista-servicos-admin" class="row g-4"></div>
+            </div>
+
+            <!-- ABA 4: CONFIGURAÇÕES -->
+            <div class="tab-pane fade" id="pane-configuracoes">
+                <h2 class="fw-bold mb-4"><i class="fas fa-cog me-2"></i>Configurações do Sistema</h2>
+                <div class="card border-0 rounded-4 shadow-sm p-4">
+                    <p class="text-muted">Parâmetros operacionais da plataforma.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <footer class="text-center p-3 mt-auto bg-white border-top">© 2026 Shalumoplaces | Central Administrativa</footer>
+    </div>
+
+    <%- include('../partials/scripts') %>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        
+        function atualizarRelogio() {
+            document.getElementById('relogio').textContent = new Date().toLocaleString('pt-BR');
+        }
+        setInterval(atualizarRelogio, 1000);
+        atualizarRelogio();
+    </script>
+</body>
+</html>

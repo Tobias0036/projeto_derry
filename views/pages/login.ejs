@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('../partials/header') %>
+    <title>Entrar | Shalumoplaces</title>
+    
+    <style>
+        body {
+            background-color: #f5f5f7;
+            font-family: "Open Sans", sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+        }
+
+        .nav-login {
+            background: #f5f5f7;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .nav-login .nav-link {
+            border: none;
+            color: #86868b;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 10px;
+            transition: 0.3s;
+        }
+
+        .nav-login .nav-link.active {
+            background: #fff;
+            color: #1d1d1f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .form-control-lg {
+            background-color: #f5f5f7;
+            border: 2px solid transparent;
+            font-size: 1rem;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .form-control-lg:focus {
+            background-color: #fff;
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.1);
+        }
+
+        .btn-login {
+            background-color: #dc3545;
+            color: white;
+            font-weight: 700;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            transition: 0.3s;
+        }
+
+        .btn-login:hover {
+            background-color: #bd2130;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="font-family: 'Poppins', sans-serif;"><a href="/" class="text-decoration-none text-dark">Shalumoplaces</a></h2>
+            <p class="text-muted small">Bem-vindo de volta!</p>
+        </div>
+
+        <!-- Seletor de Perfil -->
+        <ul class="nav nav-pills nav-fill nav-login" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="pills-cliente-tab" data-bs-toggle="pill" data-bs-target="#pills-cliente" type="button" role="tab">Cliente</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="pills-prestador-tab" data-bs-toggle="pill" data-bs-target="#pills-prestador" type="button" role="tab">Prestador</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="pills-tabContent">
+            <!-- Login Cliente -->
+            <div class="tab-pane fade show active" id="pills-cliente" role="tabpanel">
+                <form id="formClienteLogin" onsubmit="handleLogin('cliente', event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">E-MAIL</label>
+                        <input type="email" name="email" id="clienteEmail" class="form-control form-control-lg" placeholder="seu@email.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">SENHA</label>
+                        <input type="password" name="senha" id="clienteSenha" class="form-control form-control-lg" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-login w-100 mb-3" id="btnClienteLogin">Entrar como Cliente</button>
+                </form>
+            </div>
+
+            <!-- Login Prestador -->
+            <div class="tab-pane fade" id="pills-prestador" role="tabpanel">
+                <form id="formPrestadorLogin" onsubmit="handleLogin('prestador', event)">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">E-MAIL PROFISSIONAL</label>
+                        <input type="email" name="email" id="prestadorEmail" class="form-control form-control-lg" placeholder="contato@empresa.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">SENHA</label>
+                        <input type="password" name="senha" id="prestadorSenha" class="form-control form-control-lg" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-login w-100 mb-3" style="background-color: #1d1d1f;" id="btnPrestadorLogin">Entrar como Prestador</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <p class="small text-muted">Ainda não tem conta? <a href="/#modalCadastro" data-bs-toggle="modal" data-bs-target="#modalCadastro" class="text-danger fw-bold text-decoration-none">Cadastre-se</a></p>
+            <a href="/login-admin" class="small text-muted text-decoration-none">Acesso Admin</a>
+        </div>
+    </div>
+
+    <!-- Modal de Escolha de Perfil -->
+    <div class="modal fade" id="modalCadastro" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Como você deseja usar a Shalumoplaces?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                <div class="card-body">
+                                    <div class="mb-3 text-danger fs-1"><i class="bi bi-person-bounding-box"></i></div>
+                                    <h4 class="fw-bold">Cliente</h4>
+                                    <p class="text-muted">Quero contratar serviços e encontrar os melhores lugares.</p>
+                                    <a href="/cadastro-cliente" class="btn btn-outline-danger w-100 stretched-link">Contratar</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                <div class="card-body">
+                                    <div class="mb-3 text-danger fs-1"><i class="bi bi-briefcase"></i></div>
+                                    <h4 class="fw-bold">Prestador</h4>
+                                    <p class="text-muted">Quero oferecer meus serviços e ganhar dinheiro.</p>
+                                    <a href="/cadastro-prestador" class="btn btn-danger w-100 stretched-link">Prestar Serviço</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/scripts') %>
+    
+    <script>
+        function handleLogin(tipo, event) {
+            event.preventDefault();
+            const email = (tipo === 'cliente') ? document.getElementById('clienteEmail').value : document.getElementById('prestadorEmail').value;
+            const senha = (tipo === 'cliente') ? document.getElementById('clienteSenha').value : document.getElementById('prestadorSenha').value;
+            
+            // Call the login function from ajax.js
+            login(email, senha, tipo);
+        }
+    </script>
+
+</body>
+</html>

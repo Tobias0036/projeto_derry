@@ -1,0 +1,97 @@
+/* 1. Mantenha seus imports no topo */
+@import url('https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&family=Great+Vibes&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --bg-color: #f5f5f7;
+    --card-bg: #ffffff;
+    --text-main: #1d1d1f;
+    --text-secondary: #86868b;
+    --accent: #0071e3;
+    --border-radius: 12px;
+    --font-primary: "Open Sans", sans-serif;
+    --font-secondary: "Poppins", sans-serif;
+}
+
+/* 2. REMOVA o Flexbox do Body (isso trava o site no centro) */
+body {
+    font-family: var(--font-primary);
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* 3. Use classes mais específicas para vencer o Bootstrap */
+.navbar-brand { 
+    font-family: var(--font-secondary);
+    font-size: 1.5rem; 
+    letter-spacing: -0.5px;
+    font-weight: 700;
+}
+
+/* 4. Corrigindo os botões */
+.btn {
+    font-family: var(--font-secondary) !important;
+    font-weight: 600 !important; /* Poppins fica melhor com 600 ou 700 */
+    border-radius: 8px; /* Deixa o botão mais moderno (estilo Apple/SaaS) */
+    transition: all 0.3s ease;
+}
+
+/* Ajuste específico para o seu botão "Entrar" que é link */
+.btn-link {
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.btn-link:hover {
+    color: var(--accent);
+}
+
+.hero-banner {
+    min-height: 85vh; /* Ocupa quase toda a altura da tela */
+    /* Substitua pelo link da sua imagem oficial */
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+               url('../imgs/banner.jpeg') no-repeat;
+    background-size: cover;
+    background-position: center center;
+    background-attachment: fixed; /* Efeito Parallax suave */
+}
+
+.search-bar {
+    max-width: 650px;
+}
+
+.search-bar input:focus {
+    box-shadow: none;
+}
+
+.search-bar .input-group-text {
+    padding-left: 1.5rem;
+}
+
+/* Deixa os badges estilo Fiverr */
+.badge.border {
+    cursor: pointer;
+    transition: 0.3s;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.badge.border:hover {
+    background: white;
+    color: black;
+}
+
+.hover-card {
+    transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.hover-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent) !important;
+    background-color: #fdfdfd;
+}
+
+/* Ajuste para o texto dentro do modal */
+.modal-title {
+    font-family: var(--font-secondary);
+}

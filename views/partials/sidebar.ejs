@@ -1,0 +1,78 @@
+<div class="sidebar bg-white border-end shadow-sm">
+    <div class="p-3">
+        <h5 class="fw-bold mb-4 text-center">Menu</h5>
+        <% if (locals.user) { %>
+            <ul class="nav nav-pills flex-column mb-auto">
+                <% if (user.tipo === 'cliente') { %>
+                    <li class="nav-item mb-2">
+                        <a href="/painel-cliente" class="nav-link text-dark active">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="/#servicos" class="nav-link text-dark">
+                            <i class="bi bi-search me-2"></i> Buscar Serviços
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-chat-left-text me-2"></i> Mensagens
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-gear me-2"></i> Perfil
+                        </a>
+                    </li>
+                <% } else if (user.tipo === 'prestador') { %>
+                    <li class="nav-item mb-2">
+                        <a href="/painel-prestador" class="nav-link text-dark active">
+                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-briefcase me-2"></i> Meus Serviços
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-images me-2"></i> Portfólio
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-chat-left-text me-2"></i> Mensagens
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-gear me-2"></i> Configurações
+                        </a>
+                    </li>
+                <% } else if (user.tipo === 'admin') { %>
+                    <li class="nav-item mb-2">
+                        <a href="/admin-dashboard" class="nav-link text-dark active">
+                            <i class="bi bi-cpu me-2"></i> Painel Geral
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-people me-2"></i> Usuários
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-patch-check me-2"></i> Moderação
+                        </a>
+                    </li>
+                    <li class="nav-item mb-2">
+                        <a href="#" class="nav-link text-dark">
+                            <i class="bi bi-cash-stack me-2"></i> Financeiro
+                        </a>
+                    </li>
+                <% } %>
+            </ul>
+        <% } %>
+    </div>
+</div>

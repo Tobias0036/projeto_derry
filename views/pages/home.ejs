@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('../partials/header') %>
+    <title>Shalumoplaces | Oficial</title>
+    <style>
+        .nav-link:hover { color: #dc3545 !important; }
+        footer a { transition: 0.3s; }
+        footer a:hover { color: #dc3545 !important; }
+    </style>
+</head>
+<body>
+
+    <%- include('../partials/navbar') %>
+
+    <main style="margin-top: 70px;">
+        <!-- Hero Section -->
+        <section class="hero-banner d-flex align-items-center">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-7 text-white mt-5">
+                        <h1 class="display-3 fw-bold mb-4">
+                            Encontre o lugar ideal e os <span class="text-danger">melhores serviços</span> para você.
+                        </h1>
+                        <p class="lead mb-5">
+                            A maior plataforma de serviços e lugares, feita para facilitar sua rotina com qualidade e confiança.
+                        </p>
+                        <div class="mt-4 d-none d-md-block">
+                            <span class="me-2">Popular:</span>
+                            <span class="badge rounded-pill border me-1">Eletricista</span>
+                            <span class="badge rounded-pill border me-1">Mecânico</span>
+                            <span class="badge rounded-pill border me-1">Técnico</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Informações (Cards) -->
+        <section id="features" class="py-5 bg-white">
+            <div class="container px-4 py-5">
+                <h2 class="pb-2 border-bottom fw-bold">Por que escolher a Shalumoplaces?</h2>
+                <div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Segurança Garantida</h3>
+                        <p>Todos os prestadores passam por um rigoroso processo de verificação de antecedentes e competências.</p>
+                    </div>
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Rapidez no Atendimento</h3>
+                        <p>Encontre profissionais disponíveis na sua região em menos de 5 minutos com nossa busca inteligente.</p>
+                    </div>
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Suporte 24/7</h3>
+                        <p>Nossa equipe de suporte está pronta para ajudar você em qualquer etapa da sua jornada na plataforma.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Escolha de Perfil -->
+        <div class="modal fade" id="modalCadastro" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">Como você deseja usar a Shalumoplaces?</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                    <div class="card-body">
+                                        <div class="mb-3 text-danger fs-1"><i class="bi bi-person-bounding-box"></i></div>
+                                        <h4 class="fw-bold">Cliente</h4>
+                                        <p class="text-muted">Quero contratar serviços e encontrar os melhores lugares.</p>
+                                        <a href="/cadastro-cliente" class="btn btn-outline-danger w-100 stretched-link">Contratar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                    <div class="card-body">
+                                        <div class="mb-3 text-danger fs-1"><i class="bi bi-briefcase"></i></div>
+                                        <h4 class="fw-bold">Prestador</h4>
+                                        <p class="text-muted">Quero oferecer meus serviços e ganhar dinheiro.</p>
+                                        <a href="/cadastro-prestador" class="btn btn-danger w-100 stretched-link">Prestar Serviço</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <%- include('../partials/scripts') %>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shalumoplaces - Encontre o lugar ideal para você.">
+    <title>Shalumoplaces | Oficial</title>
+    
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .nav-link:hover { color: #dc3545 !important; }
+        footer a { transition: 0.3s; }
+        footer a:hover { color: #dc3545 !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top border-bottom shadow-sm">
+            <div class="container">
+                <!-- Logo -->
+                <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/">
+                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                    <span>Shalumoplaces</span>
+                </a>
+
+                <!-- Botão Mobile -->
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navRespon">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Links e Ações -->
+                <div class="collapse navbar-collapse" id="navRespon">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                        <li class="nav-item"><a class="nav-link fw-medium text-dark" href="#features">Vantagens</a></li>
+                        <li class="nav-item"><a class="nav-link fw-medium text-dark" href="#">Explorar</a></li>
+                    </ul>
+                    
+                    <div class="d-grid d-lg-flex align-items-center gap-3">
+                        <a href="login.html" class="nav-link fw-medium text-dark"><i class="bi bi-person me-1"></i> Entrar</a>
+                        <button type="button" class="btn btn-danger px-4 rounded-pill shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalCadastro">
+                            Começar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main style="margin-top: 70px;">
+        <!-- Hero Section -->
+        <section class="hero-banner d-flex align-items-center">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-7 text-white mt-5">
+                        <h1 class="display-3 fw-bold mb-4">
+                            Encontre o lugar ideal e os <span class="text-danger">melhores serviços</span> para você.
+                        </h1>
+                        <p class="lead mb-5">
+                            A maior plataforma de serviços e lugares, feita para facilitar sua rotina com qualidade e confiança.
+                        </p>
+                        <div class="mt-4 d-none d-md-block">
+                            <span class="me-2">Popular:</span>
+                            <span class="badge rounded-pill border me-1">Eletricista</span>
+                            <span class="badge rounded-pill border me-1">Mecânico</span>
+                            <span class="badge rounded-pill border me-1">Técnico</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Informações (Cards) -->
+        <section id="features" class="py-5 bg-white">
+            <div class="container px-4 py-5">
+                <h2 class="pb-2 border-bottom fw-bold">Por que escolher a Shalumoplaces?</h2>
+                <div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Segurança Garantida</h3>
+                        <p>Todos os prestadores passam por um rigoroso processo de verificação de antecedentes e competências.</p>
+                    </div>
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-lightning-charge"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Rapidez no Atendimento</h3>
+                        <p>Encontre profissionais disponíveis na sua região em menos de 5 minutos com nossa busca inteligente.</p>
+                    </div>
+                    <div class="feature col">
+                        <div class="feature-icon d-inline-flex align-items-center justify-content-center text-bg-danger bg-gradient fs-2 mb-3 rounded-3 p-2">
+                            <i class="bi bi-chat-dots"></i>
+                        </div>
+                        <h3 class="fs-4 fw-bold">Suporte 24/7</h3>
+                        <p>Nossa equipe de suporte está pronta para ajudar você em qualquer etapa da sua jornada na plataforma.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Escolha de Perfil -->
+        <div class="modal fade" id="modalCadastro" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold">Como você deseja usar a Shalumoplaces?</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                    <div class="card-body">
+                                        <div class="mb-3 text-danger fs-1"><i class="bi bi-person-bounding-box"></i></div>
+                                        <h4 class="fw-bold">Cliente</h4>
+                                        <p class="text-muted">Quero contratar serviços e encontrar os melhores lugares.</p>
+                                        <a href="cadastro-cliente.html" class="btn btn-outline-danger w-100 stretched-link">Contratar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100 border-2 border-light shadow-sm p-3 text-center">
+                                    <div class="card-body">
+                                        <div class="mb-3 text-danger fs-1"><i class="bi bi-briefcase"></i></div>
+                                        <h4 class="fw-bold">Prestador</h4>
+                                        <p class="text-muted">Quero oferecer meus serviços e ganhar dinheiro.</p>
+                                        <a href="cadastro-prestador.html" class="btn btn-danger w-100 stretched-link">Prestar Serviço</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-5 bg-dark text-white border-top border-secondary">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-12 col-md-4">
+                    <h5 class="fw-bold mb-3 text-white">Shalumoplaces</h5>
+                    <p class="text-secondary small">Conectando você aos melhores profissionais e lugares da sua região com segurança e praticidade.</p>
+                    <div class="d-flex gap-3 fs-5">
+                        <a href="#" class="text-secondary"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-secondary"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-secondary"><i class="bi bi-linkedin"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-md-2 offset-md-2">
+                    <h6 class="fw-bold mb-3">Plataforma</h6>
+                    <ul class="nav flex-column small">
+                        <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-secondary">Como funciona</a></li>
+                        <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-secondary">Segurança</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6 class="fw-bold mb-3">Suporte</h6>
+                    <ul class="nav flex-column small">
+                        <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-secondary">Central de Ajuda</a></li>
+                        <li class="nav-item mb-2"><a href="#" class="nav-link p-0 text-secondary">Contato</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-between py-4 my-4 border-top border-secondary small text-secondary">
+                <p>&copy; 2026 Shalumoplaces. Todos os direitos reservados.</p>
+                <ul class="list-unstyled d-flex gap-3">
+                    <li><a href="#" class="text-decoration-none text-secondary">Privacidade</a></li>
+                    <li><a href="#" class="text-decoration-none text-secondary">Termos</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

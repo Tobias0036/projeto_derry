@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo | Shalumoplaces</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --brand-red: #dc3545;
+            --brand-dark: #1d1d1f;
+            --bg-light: #f5f5f7;
+            --sidebar-width: 280px;
+            --font-primary: 'Open Sans', sans-serif;
+            --font-secondary: 'Poppins', sans-serif;
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        body { background-color: var(--bg-light); font-family: var(--font-primary); color: var(--brand-dark); overflow-x: hidden; }
+
+        /* Sidebar Admin */
+        .sidebar {
+            width: var(--sidebar-width); height: 100vh; position: fixed;
+            background: var(--brand-dark); color: #fff; padding: 2rem 1.5rem; z-index: 1050;
+            transition: transform 0.3s ease;
+        }
+
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; }
+
+        .nav-pills .nav-link {
+            color: #adb5bd; font-family: var(--font-secondary); border-radius: 12px; padding: 12px 15px; margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+        .nav-pills .nav-link.active { background-color: var(--brand-red); color: white; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3); }
+        .nav-pills .nav-link:hover:not(.active) { background-color: rgba(255,255,255,0.1); color: white; }
+
+        /* Estilos de Componentes */
+        .stat-card { border: none; border-radius: 20px; padding: 25px; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: all 0.3s ease; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .indicator { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .table-container { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        .upload-zone { border: 2px dashed #ddd; border-radius: 20px; padding: 30px; text-align: center; cursor: pointer; transition: 0.3s; background: #fff; }
+        .upload-zone:hover { border-color: var(--brand-red); background: #fdfdfd; }
+
+        footer { padding: 1.5rem; text-align: center; font-size: 0.85rem; color: #888; background: #fff; border-top: 1px solid #eee; margin-top: auto; }
+        
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user-avatar-sm { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; background: #e9ecef; }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-ativo { background: #d4edda; color: #155724; }
+        .status-suspenso { background: #f8d7da; color: #721c24; }
+        .status-pendente { background: #fff3cd; color: #856404; }
+        
+        .modal-content { border-radius: var(--radius-lg); }
+        .btn-action { margin: 2px; }
+        
+        .chart-container { background: #fff; border-radius: var(--radius-lg); padding: 20px; margin-bottom: 20px; }
+        .relatorio-card { cursor: pointer; transition: all 0.3s ease; }
+        .relatorio-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        
+        .config-item { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .config-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="mb-5 px-2">
+            <h3 class="fw-bold text-white mb-0" style="font-family: var(--font-secondary);">Shalumoplaces</h3>
+            <small class="text-danger fw-bold">CENTRAL ADMIN</small>
+        </div>
+        
+        <ul class="nav nav-pills flex-column" id="adminTabs">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#pane-monitor"><i class="fas fa-chart-line me-2"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-usuarios"><i class="fas fa-users me-2"></i>Gerir Usuários</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-servicos"><i class="fas fa-tools me-2"></i>Serviços</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-pagamentos"><i class="fas fa-credit-card me-2"></i>Pagamentos</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-relatorios"><i class="fas fa-chart-bar me-2"></i>Relatórios</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-conteudo"><i class="fas fa-image me-2"></i>Conteúdo</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pane-configuracoes"><i class="fas fa-cog me-2"></i>Configurações</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <!-- HEADER -->
+        <nav class="navbar px-4 py-3 bg-white border-bottom sticky-top">
+            <div class="container-fluid p-0">
+                <button class="btn btn-light d-lg-none me-3" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h5 class="fw-bold mb-0">Painel Administrativo</h5>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="text-muted small"><i class="fas fa-clock me-1"></i><span id="relogio"></span></span>
+                    <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px; font-weight:bold;">AD</div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO DINÂMICO -->
+        <div class="tab-content p-4 p-md-5">
+            
+            <!-- ABA 1: DASHBOARD -->
+            <div class="tab-pane fade show active" id="pane-monitor">
+                <h2 class="fw-bold mb-4" style="font-family: var(--font-secondary);"><i class="fas fa-tachometer-alt me-2"></i>Dashboard Geral</h2>
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-users fa-2x text-danger mb-3"></i><h6 class="text-muted">Total Usuários</h6><h3 class="fw-bold" id="total-usuarios">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-briefcase fa-2x text-danger mb-3"></i><h6 class="text-muted">Prestadores</h6><h3 class="fw-bold" id="total-prestadores">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-tools fa-2x text-danger mb-3"></i><h6 class="text-muted">Serviços Ativos</h6><h3 class="fw-bold" id="total-servicos">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><i class="fas fa-chart-line fa-2x text-danger mb-3"></i><h6 class="text-muted">Receita Total</h6><h3 class="fw-bold text-success" id="total-receita">0 MT</h3></div></div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5 class="fw-bold mb-3">📊 Serviços por Status</h5>
+                            <canvas id="chartServicos" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-container">
+                            <h5 class="fw-bold mb-3">💰 Receita por Método de Pagamento</h5>
+                            <canvas id="chartPagamentos" style="max-height: 300px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h4 class="fw-bold mb-3"><i class="fas fa-history me-2"></i>Log do Sistema</h4>
+                    <div class="card border-0 rounded-4 shadow-sm p-4" id="log-container" style="max-height: 300px; overflow-y: auto;">
+                        <div class="small text-muted text-center">Carregando logs...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 2: GERIR USUÁRIOS -->
+            <div class="tab-pane fade" id="pane-usuarios">
+                <h2 class="fw-bold mb-4"><i class="fas fa-users me-2"></i>Gestão de Usuários</h2>
+                
+                <ul class="nav nav-tabs mb-4">
+                    <li class="nav-item"><button class="nav-link active" onclick="filtrarUsuarios('todos')">Todos</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('cliente')">Clientes</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('prestador')">Prestadores</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarUsuarios('suspensos')">Suspensos</button></li>
+                </ul>
+
+                <div class="table-container">
+                    <table class="table align-middle mb-0" id="tabela-usuarios">
+                        <thead class="bg-light">
+                            <tr><th>Avatar</th><th>Nome</th><th>Tipo</th><th>WhatsApp</th><th>Status</th><th>Data Registro</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="lista-usuarios"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA 3: SERVIÇOS -->
+            <div class="tab-pane fade" id="pane-servicos">
+                <h2 class="fw-bold mb-4"><i class="fas fa-tools me-2"></i>Moderação de Serviços</h2>
+                
+                <ul class="nav nav-tabs mb-4">
+                    <li class="nav-item"><button class="nav-link active" onclick="filtrarServicosAdmin('todos')">Todos</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarServicosAdmin('pendente')">Pendentes</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarServicosAdmin('aprovado')">Aprovados</button></li>
+                    <li class="nav-item"><button class="nav-link" onclick="filtrarServicosAdmin('rejeitado')">Rejeitados</button></li>
+                </ul>
+
+                <div id="lista-servicos-admin" class="row g-4"></div>
+            </div>
+
+            <!-- ABA 4: PAGAMENTOS -->
+            <div class="tab-pane fade" id="pane-pagamentos">
+                <h2 class="fw-bold mb-4"><i class="fas fa-credit-card me-2"></i>Histórico de Pagamentos</h2>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3"><div class="stat-card"><h6>Total M-Pesa</h6><h3 class="fw-bold text-success" id="total-mpesa">0 MT</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><h6>Total e-Mola</h6><h3 class="fw-bold text-info" id="total-emola">0 MT</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><h6>Pagamentos Hoje</h6><h3 class="fw-bold" id="pagamentos-hoje">0</h3></div></div>
+                    <div class="col-md-3"><div class="stat-card"><h6>Comissão (10%)</h6><h3 class="fw-bold text-danger" id="total-comissao">0 MT</h3></div></div>
+                </div>
+
+                <div class="table-container">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr><th>ID</th><th>Cliente</th><th>Prestador</th><th>Serviço</th><th>Valor</th><th>Método</th><th>Data</th><th>Comissão</th></tr>
+                        </thead>
+                        <tbody id="lista-pagamentos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA 5: RELATÓRIOS -->
+            <div class="tab-pane fade" id="pane-relatorios">
+                <h2 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2"></i>Relatórios</h2>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="relatorio-card card border-0 rounded-4 p-4 shadow-sm" onclick="gerarRelatorio('usuarios')">
+                            <i class="fas fa-users fa-3x text-danger mb-3"></i>
+                            <h5 class="fw-bold">Relatório de Usuários</h5>
+                            <p class="text-muted small">Exportar lista completa de usuários</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="relatorio-card card border-0 rounded-4 p-4 shadow-sm" onclick="gerarRelatorio('financeiro')">
+                            <i class="fas fa-chart-line fa-3x text-danger mb-3"></i>
+                            <h5 class="fw-bold">Relatório Financeiro</h5>
+                            <p class="text-muted small">Receitas, despesas e comissões</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="relatorio-card card border-0 rounded-4 p-4 shadow-sm" onclick="gerarRelatorio('servicos')">
+                            <i class="fas fa-tools fa-3x text-danger mb-3"></i>
+                            <h5 class="fw-bold">Relatório de Serviços</h5>
+                            <p class="text-muted small">Serviços mais solicitados e avaliações</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 rounded-4 shadow-sm p-4">
+                    <h5 class="fw-bold mb-3">📅 Relatório Personalizado</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Data Início</label>
+                            <input type="date" id="relatorio-data-inicio" class="form-control border-2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold">Data Fim</label>
+                            <input type="date" id="relatorio-data-fim" class="form-control border-2">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="small fw-bold">&nbsp;</label>
+                            <button class="btn btn-danger w-100" onclick="gerarRelatorioPersonalizado()">Gerar Relatório</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview do Relatório -->
+                <div id="preview-relatorio" class="mt-4" style="display: none;">
+                    <div class="card border-0 rounded-4 shadow-sm p-4">
+                        <h5 class="fw-bold mb-3">📄 Visualização do Relatório</h5>
+                        <div id="conteudo-relatorio"></div>
+                        <button class="btn btn-outline-danger mt-3" onclick="exportarRelatorio()">📥 Exportar CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 6: CONTEÚDO -->
+            <div class="tab-pane fade" id="pane-conteudo">
+                <h2 class="fw-bold mb-4"><i class="fas fa-image me-2"></i>Gestão de Conteúdo</h2>
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="card border-0 shadow-sm rounded-4 p-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-upload me-2"></i>Upload de Banner</h5>
+                            <div class="upload-zone mb-3" onclick="document.getElementById('admin-file').click()">
+                                <div id="upload-placeholder">
+                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                    <h6 class="fw-bold m-0 text-muted">Clique para carregar imagem do Banner</h6>
+                                    <small class="text-muted">Formatos: JPG, PNG, WEBP | Tamanho: 1920x600px</small>
+                                </div>
+                                <img id="admin-preview" src="#" alt="Preview" class="d-none img-fluid rounded-3 shadow-sm" style="max-height: 250px;">
+                            </div>
+                            <input type="file" id="admin-file" hidden accept="image/*" onchange="processarSelecao(this)">
+                            <button class="btn btn-danger btn-lg w-100 rounded-pill fw-bold" id="btn-enviar-admin" disabled onclick="enviarConteudo()">
+                                <i class="fas fa-paper-plane me-2"></i>Publicar Banner
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="card border-0 shadow-sm rounded-4 p-4">
+                            <h6 class="fw-bold mb-3 text-muted"><i class="fas fa-history me-2"></i>Banners Ativos</h6>
+                            <div id="lista-banners" class="d-flex flex-column gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA 7: CONFIGURAÇÕES -->
+            <div class="tab-pane fade" id="pane-configuracoes">
+                <h2 class="fw-bold mb-4"><i class="fas fa-cog me-2"></i>Configurações do Sistema</h2>
+                
+                <div class="card border-0 rounded-4 shadow-sm p-4">
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Comissão da Plataforma</h6>
+                                <p class="text-muted small mb-0">Percentual cobrado sobre cada serviço</p>
+                            </div>
+                            <div class="w-25">
+                                <input type="number" id="config-comissao" class="form-control" step="0.5" value="10">
+                                <small class="text-muted">%</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Manutenção do Sistema</h6>
+                                <p class="text-muted small mb-0">Ativar modo de manutenção</p>
+                            </div>
+                            <div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="config-manutencao" style="width: 50px; height: 25px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Limite de Serviços por Prestador</h6>
+                                <p class="text-muted small mb-0">Máximo de serviços ativos por profissional</p>
+                            </div>
+                            <div class="w-25">
+                                <input type="number" id="config-limite-servicos" class="form-control" value="10">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Tempo Máximo para Pagamento (dias)</h6>
+                                <p class="text-muted small mb-0">Prazo para cliente efetuar pagamento</p>
+                            </div>
+                            <div class="w-25">
+                                <input type="number" id="config-prazo-pagamento" class="form-control" value="7">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Limpar Dados do Sistema</h6>
+                                <p class="text-muted small mb-0">Remove todos os dados (CUIDADO!)</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-outline-danger" onclick="limparDadosSistema()">
+                                    <i class="fas fa-trash me-2"></i>Limpar Todos os Dados
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Backup do Sistema</h6>
+                                <p class="text-muted small mb-0">Exportar todos os dados em JSON</p>
+                            </div>
+                            <div>
+                                <button class="btn btn-outline-success" onclick="fazerBackup()">
+                                    <i class="fas fa-download me-2"></i>Exportar Backup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">Restaurar Backup</h6>
+                                <p class="text-muted small mb-0">Importar dados de backup</p>
+                            </div>
+                            <div>
+                                <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="restaurarBackup(this)">
+                                <button class="btn btn-outline-primary" onclick="document.getElementById('restore-file').click()">
+                                    <i class="fas fa-upload me-2"></i>Restaurar Backup
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button class="btn btn-danger w-100" onclick="salvarConfiguracoes()">
+                            <i class="fas fa-save me-2"></i>Salvar Configurações
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>© 2026 Shalumoplaces | Sistema Administrativo v2.0</footer>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO -->
+    <div class="modal fade" id="modalConfirmacao" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Confirmar Ação</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="modal-mensagem">
+                    Tem certeza que deseja realizar esta ação?
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-danger" id="modal-confirmar-btn">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // ===================== STORAGE KEYS =====================
+        const STORAGE_SERVICOS = 'shalumoplaces_servicos';
+        const STORAGE_PROFILE_PRESTADOR = 'shalumoplaces_profile';
+        const STORAGE_PORTFOLIO = 'shalumoplaces_portfolio';
+        const STORAGE_SOLICITACOES = 'shalumoplaces_solicitacoes';
+        const STORAGE_CHAT = 'shalumoplaces_chat';
+        const STORAGE_CLIENTE_PERFIL = 'shalumoplaces_cliente_perfil';
+        const STORAGE_HISTORICO = 'shalumoplaces_historico_cliente';
+        const STORAGE_BANNERS = 'shalumoplaces_banners';
+        const STORAGE_CONFIG = 'shalumoplaces_config';
+        const STORAGE_ADMIN_LOG = 'shalumoplaces_admin_log';
+
+        // ===================== DADOS GLOBAIS =====================
+        let usuariosData = [];
+        let servicosData = [];
+        let pagamentosData = [];
+        let chartServicos, chartPagamentos;
+
+        // ===================== INICIALIZAÇÃO =====================
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarDados();
+            atualizarRelogio();
+            setInterval(atualizarRelogio, 1000);
+        });
+
+        function atualizarRelogio() {
+            const agora = new Date();
+            document.getElementById('relogio').textContent = agora.toLocaleString('pt-BR');
+        }
+
+        // ===================== CARREGAR DADOS DOS SISTEMAS =====================
+        function carregarDados() {
+            // <-- CORREÇÃO: Carregar perfil do cliente com a foto
+            const perfilCliente = JSON.parse(localStorage.getItem(STORAGE_CLIENTE_PERFIL)) || {};
+            const fotoCliente = perfilCliente.fotoPerfil || '';
+            
+            // Carregar clientes
+            const clientesPerfil = JSON.parse(localStorage.getItem(STORAGE_CLIENTE_PERFIL)) || {};
+            const clientesLista = clientesPerfil.nome ? [clientesPerfil] : [];
+            
+            // Carregar prestadores
+            const prestadorPerfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE_PRESTADOR)) || {};
+            const prestadoresLista = prestadorPerfil.nome ? [prestadorPerfil] : [];
+            
+            // Carregar serviços
+            servicosData = JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || [];
+            
+            // Carregar solicitações para histórico de pagamentos
+            const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [];
+            const historicoPagamentos = JSON.parse(localStorage.getItem(STORAGE_HISTORICO)) || [];
+            
+            // Combinar pagamentos
+            pagamentosData = [...historicoPagamentos];
+            
+            // Criar lista de usuários com a foto do perfil
+            usuariosData = [
+                ...clientesLista.map(c => ({
+                    id: c.id || Date.now() + Math.random(),
+                    nome: c.nome || 'Cliente',
+                    tipo: 'cliente',
+                    whatsapp: c.telefone || '',
+                    status: 'ativo',
+                    dataRegistro: c.dataCadastro || new Date().toISOString(),
+                    avatar: c.fotoPerfil || fotoCliente || ''  // <-- CORREÇÃO: usa a foto salva
+                })),
+                ...prestadoresLista.map(p => ({
+                    id: p.id || Date.now() + Math.random(),
+                    nome: p.nome || 'Prestador',
+                    tipo: 'prestador',
+                    whatsapp: p.whatsapp || '',
+                    status: 'ativo',
+                    dataRegistro: p.dataRegistro || new Date().toISOString(),
+                    avatar: p.fotoPerfil || ''  // <-- CORREÇÃO: foto do prestador
+                }))
+            ];
+            
+            // Adicionar usuários demo se não houver
+            if (usuariosData.length === 0) {
+                usuariosData = [
+                    { id: 1, nome: 'Adamo Manuel', tipo: 'cliente', whatsapp: '840000001', status: 'ativo', dataRegistro: new Date().toISOString(), avatar: '' },
+                    { id: 2, nome: 'Manuel Silva', tipo: 'prestador', whatsapp: '840000002', status: 'ativo', dataRegistro: new Date().toISOString(), avatar: '' },
+                    { id: 3, nome: 'Maria Santos', tipo: 'cliente', whatsapp: '840000003', status: 'suspenso', dataRegistro: new Date().toISOString(), avatar: '' }
+                ];
+            }
+            
+            atualizarDashboards();
+            carregarUsuarios();
+            carregarServicosAdmin();
+            carregarPagamentos();
+            carregarBanners();
+            carregarConfiguracoes();
+            carregarLogs();
+        }
+
+        // ===================== DASHBOARD E MÉTRICAS =====================
+        function atualizarDashboards() {
+            const totalUsuarios = usuariosData.length;
+            const totalPrestadores = usuariosData.filter(u => u.tipo === 'prestador' && u.status === 'ativo').length;
+            const servicosAtivos = servicosData.filter(s => s.status !== 'rejeitado').length;
+            const receitaTotal = pagamentosData.reduce((sum, p) => sum + (parseInt(p.preco) || 0), 0);
+            
+            document.getElementById('total-usuarios').textContent = totalUsuarios;
+            document.getElementById('total-prestadores').textContent = totalPrestadores;
+            document.getElementById('total-servicos').textContent = servicosAtivos;
+            document.getElementById('total-receita').textContent = receitaTotal.toLocaleString('pt-BR') + ' MT';
+            
+            // Gráfico de Serviços por Status
+            const servicosPendentes = servicosData.filter(s => s.status === 'pendente' || !s.status).length;
+            const servicosAprovados = servicosData.filter(s => s.status === 'aprovado' || s.status === 'ativo').length;
+            const servicosRejeitados = servicosData.filter(s => s.status === 'rejeitado').length;
+            
+            if (chartServicos) chartServicos.destroy();
+            const ctxServicos = document.getElementById('chartServicos').getContext('2d');
+            chartServicos = new Chart(ctxServicos, {
+                type: 'doughnut',
+                data: { labels: ['Pendentes', 'Aprovados', 'Rejeitados'], datasets: [{ data: [servicosPendentes, servicosAprovados, servicosRejeitados], backgroundColor: ['#ffc107', '#28a745', '#dc3545'] }] }
+            });
+            
+            // Gráfico de Pagamentos
+            const totalMpesa = pagamentosData.filter(p => p.metodoPagamento === 'mpesa').reduce((s, p) => s + (parseInt(p.preco) || 0), 0);
+            const totalEmola = pagamentosData.filter(p => p.metodoPagamento === 'emola').reduce((s, p) => s + (parseInt(p.preco) || 0), 0);
+            
+            if (chartPagamentos) chartPagamentos.destroy();
+            const ctxPagamentos = document.getElementById('chartPagamentos').getContext('2d');
+            chartPagamentos = new Chart(ctxPagamentos, { type: 'bar', data: { labels: ['M-Pesa', 'e-Mola'], datasets: [{ data: [totalMpesa, totalEmola], backgroundColor: ['#25d366', '#0084ff'] }] } });
+        }
+
+        // ===================== GERIR USUÁRIOS =====================
+        function carregarUsuarios(filtro = 'todos') {
+            let usuariosFiltrados = [...usuariosData];
+            if (filtro === 'cliente') usuariosFiltrados = usuariosFiltrados.filter(u => u.tipo === 'cliente');
+            else if (filtro === 'prestador') usuariosFiltrados = usuariosFiltrados.filter(u => u.tipo === 'prestador');
+            else if (filtro === 'suspensos') usuariosFiltrados = usuariosFiltrados.filter(u => u.status === 'suspenso');
+            
+            const tbody = document.getElementById('lista-usuarios');
+            tbody.innerHTML = usuariosFiltrados.map(u => `
+                <tr>
+                    <td>
+                        <img src="${u.avatar || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'35\' height=\'35\' viewBox=\'0 0 35 35\'%3E%3Crect width=\'35\' height=\'35\' fill=\'%23e9ecef\'/%3E%3C/svg%3E'}" 
+                             class="user-avatar-sm" 
+                             onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'35\' height=\'35\' viewBox=\'0 0 35 35\'%3E%3Crect width=\'35\' height=\'35\' fill=\'%23e9ecef\'/%3E%3C/svg%3E'">
+                    </td>
+                    <td class="fw-medium">${u.nome}</td>
+                    <td><span class="badge ${u.tipo === 'prestador' ? 'bg-danger' : 'bg-secondary'}">${u.tipo === 'prestador' ? 'Prestador' : 'Cliente'}</span></td>
+                    <td>${u.whatsapp || '-'}</td>
+                    <td><span class="status-badge ${u.status === 'ativo' ? 'status-ativo' : 'status-suspenso'}">${u.status === 'ativo' ? 'Ativo' : 'Suspenso'}</span></td>
+                    <td>${new Date(u.dataRegistro).toLocaleDateString('pt-BR')}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-warning btn-action" onclick="bloquearUsuario('${u.id}')" title="${u.status === 'ativo' ? 'Bloquear' : 'Desbloquear'}">
+                            <i class="fas ${u.status === 'ativo' ? 'fa-ban' : 'fa-check-circle'}"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger btn-action" onclick="eliminarUsuario('${u.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filtrarUsuarios(filtro) {
+            carregarUsuarios(filtro);
+        }
+
+        function bloquearUsuario(id) {
+            const usuario = usuariosData.find(u => u.id == id);
+            if (usuario) {
+                usuario.status = usuario.status === 'ativo' ? 'suspenso' : 'ativo';
+                adicionarLog(`${usuario.nome} foi ${usuario.status === 'ativo' ? 'reativado' : 'suspenso'}`, 'warning');
+                
+                // Atualizar localStorage
+                if (usuario.tipo === 'cliente') {
+                    const perfilCliente = JSON.parse(localStorage.getItem(STORAGE_CLIENTE_PERFIL)) || {};
+                    perfilCliente.status = usuario.status;
+                    localStorage.setItem(STORAGE_CLIENTE_PERFIL, JSON.stringify(perfilCliente));
+                } else {
+                    const perfilPrestador = JSON.parse(localStorage.getItem(STORAGE_PROFILE_PRESTADOR)) || {};
+                    perfilPrestador.status = usuario.status;
+                    localStorage.setItem(STORAGE_PROFILE_PRESTADOR, JSON.stringify(perfilPrestador));
+                }
+                
+                carregarUsuarios();
+                atualizarDashboards();
+            }
+        }
+
+        function eliminarUsuario(id) {
+            if (confirm('Tem certeza que deseja eliminar este usuário permanentemente?')) {
+                usuariosData = usuariosData.filter(u => u.id != id);
+                adicionarLog(`Usuário ID ${id} foi removido permanentemente`, 'danger');
+                carregarUsuarios();
+                atualizarDashboards();
+            }
+        }
+
+        // ===================== GERIR SERVIÇOS =====================
+        function carregarServicosAdmin(filtro = 'todos') {
+            let servicosFiltrados = [...servicosData];
+            if (filtro === 'pendente') servicosFiltrados = servicosFiltrados.filter(s => s.status === 'pendente' || !s.status);
+            else if (filtro === 'aprovado') servicosFiltrados = servicosFiltrados.filter(s => s.status === 'aprovado' || s.status === 'ativo');
+            else if (filtro === 'rejeitado') servicosFiltrados = servicosFiltrados.filter(s => s.status === 'rejeitado');
+            
+            const container = document.getElementById('lista-servicos-admin');
+            if (servicosFiltrados.length === 0) {
+                container.innerHTML = `<div class="col-12"><div class="empty-state text-center p-5 bg-white rounded-4"><i class="fas fa-inbox fa-3x text-muted mb-3"></i><h5>Nenhum serviço encontrado</h5></div></div>`;
+                return;
+            }
+            
+            container.innerHTML = servicosFiltrados.map((s, idx) => `
+                <div class="col-md-6">
+                    <div class="card border-0 rounded-4 shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-1">${escapeHtml(s.titulo)}</h6>
+                                <p class="text-muted small mb-1">Por: ${s.prestador || 'Desconhecido'}</p>
+                                <span class="badge ${!s.status || s.status === 'pendente' ? 'bg-warning' : s.status === 'aprovado' ? 'bg-success' : 'bg-danger'}">
+                                    ${!s.status || s.status === 'pendente' ? 'Pendente' : s.status === 'aprovado' ? 'Aprovado' : 'Rejeitado'}
+                                </span>
+                            </div>
+                            <div class="fw-bold text-danger">${s.preco} MT</div>
+                        </div>
+                        <p class="small text-muted mt-2">${escapeHtml(s.descricao)}</p>
+                        <div class="d-flex gap-2 mt-2">
+                            ${(!s.status || s.status === 'pendente') ? `
+                                <button class="btn btn-sm btn-success" onclick="aprovarServicoAdmin(${idx})"><i class="fas fa-check me-1"></i>Aprovar</button>
+                                <button class="btn btn-sm btn-danger" onclick="rejeitarServicoAdmin(${idx})"><i class="fas fa-times me-1"></i>Rejeitar</button>
+                            ` : ''}
+                            <button class="btn btn-sm btn-outline-secondary" onclick="verDetalhesServico(${idx})"><i class="fas fa-eye me-1"></i>Ver</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function filtrarServicosAdmin(filtro) {
+            carregarServicosAdmin(filtro);
+        }
+
+        function aprovarServicoAdmin(index) {
+            servicosData[index].status = 'aprovado';
+            localStorage.setItem(STORAGE_SERVICOS, JSON.stringify(servicosData));
+            adicionarLog(`Serviço "${servicosData[index].titulo}" foi aprovado`, 'success');
+            carregarServicosAdmin();
+            atualizarDashboards();
+        }
+
+        function rejeitarServicoAdmin(index) {
+            servicosData[index].status = 'rejeitado';
+            localStorage.setItem(STORAGE_SERVICOS, JSON.stringify(servicosData));
+            adicionarLog(`Serviço "${servicosData[index].titulo}" foi rejeitado`, 'danger');
+            carregarServicosAdmin();
+            atualizarDashboards();
+        }
+
+        function verDetalhesServico(index) {
+            const s = servicosData[index];
+            alert(`📋 Detalhes do Serviço\n\nTítulo: ${s.titulo}\nDescrição: ${s.descricao}\nPreço: ${s.preco} MT\nLocal: ${s.local}\nHorário: ${s.horaInicio} - ${s.horaFim}`);
+        }
+
+        // ===================== PAGAMENTOS =====================
+        function carregarPagamentos() {
+            const tbody = document.getElementById('lista-pagamentos');
+            const config = JSON.parse(localStorage.getItem(STORAGE_CONFIG)) || { comissao: 10 };
+            
+            let totalMpesa = 0, totalEmola = 0;
+            const pagamentosHoje = pagamentosData.filter(p => new Date(p.dataPagamento).toDateString() === new Date().toDateString());
+            
+            tbody.innerHTML = pagamentosData.map(p => {
+                const comissao = (parseInt(p.preco) * config.comissao / 100);
+                if (p.metodoPagamento === 'mpesa') totalMpesa += parseInt(p.preco);
+                else totalEmola += parseInt(p.preco);
+                
+                return `
+                    <tr>
+                        <td>#${p.id}</td>
+                        <td>${escapeHtml(p.cliente || 'Cliente')}</td>
+                        <td>${escapeHtml(p.prestador || 'Prestador')}</td>
+                        <td>${escapeHtml(p.servico)}</td>
+                        <td class="fw-bold">${p.preco} MT</td>
+                        <td><span class="badge ${p.metodoPagamento === 'mpesa' ? 'bg-success' : 'bg-info'}">${p.metodoPagamento ? p.metodoPagamento.toUpperCase() : '-'}</span></td>
+                        <td>${new Date(p.dataPagamento || p.data).toLocaleDateString('pt-BR')}</td>
+                        <td>${comissao.toFixed(2)} MT</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('total-mpesa').textContent = totalMpesa.toLocaleString('pt-BR') + ' MT';
+            document.getElementById('total-emola').textContent = totalEmola.toLocaleString('pt-BR') + ' MT';
+            document.getElementById('pagamentos-hoje').textContent = pagamentosHoje.length;
+            
+            const comissaoTotal = pagamentosData.reduce((sum, p) => sum + (parseInt(p.preco) * config.comissao / 100), 0);
+            document.getElementById('total-comissao').textContent = comissaoTotal.toLocaleString('pt-BR') + ' MT';
+        }
+
+        // ===================== RELATÓRIOS =====================
+        let relatorioAtual = null;
+
+        function gerarRelatorio(tipo) {
+            const dataInicio = new Date();
+            dataInicio.setMonth(dataInicio.getMonth() - 1);
+            const dataFim = new Date();
+            
+            let conteudo = '';
+            
+            if (tipo === 'usuarios') {
+                conteudo = `
+                    <h6>📊 Relatório de Usuários</h6>
+                    <p>Total de Usuários: ${usuariosData.length}</p>
+                    <p>Clientes: ${usuariosData.filter(u => u.tipo === 'cliente').length}</p>
+                    <p>Prestadores: ${usuariosData.filter(u => u.tipo === 'prestador').length}</p>
+                    <p>Usuários Ativos: ${usuariosData.filter(u => u.status === 'ativo').length}</p>
+                    <p>Usuários Suspensos: ${usuariosData.filter(u => u.status === 'suspenso').length}</p>
+                    <hr>
+                    <h6>📋 Lista de Usuários</h6>
+                    ${usuariosData.map(u => `- ${u.nome} (${u.tipo}) - ${u.status}`).join('<br>')}
+                `;
+            } else if (tipo === 'financeiro') {
+                const receitaTotal = pagamentosData.reduce((sum, p) => sum + (parseInt(p.preco) || 0), 0);
+                const config = JSON.parse(localStorage.getItem(STORAGE_CONFIG)) || { comissao: 10 };
+                const comissaoTotal = pagamentosData.reduce((sum, p) => sum + (parseInt(p.preco) * config.comissao / 100), 0);
+                
+                conteudo = `
+                    <h6>💰 Relatório Financeiro</h6>
+                    <p>Período: ${dataInicio.toLocaleDateString('pt-BR')} - ${dataFim.toLocaleDateString('pt-BR')}</p>
+                    <p>Receita Bruta Total: ${receitaTotal.toLocaleString('pt-BR')} MT</p>
+                    <p>Comissão da Plataforma (${config.comissao}%): ${comissaoTotal.toLocaleString('pt-BR')} MT</p>
+                    <p>Total de Pagamentos: ${pagamentosData.length}</p>
+                    <hr>
+                    <h6>📋 Detalhamento por Método</h6>
+                    <p>M-Pesa: ${pagamentosData.filter(p => p.metodoPagamento === 'mpesa').reduce((s, p) => s + (parseInt(p.preco) || 0), 0).toLocaleString('pt-BR')} MT</p>
+                    <p>e-Mola: ${pagamentosData.filter(p => p.metodoPagamento === 'emola').reduce((s, p) => s + (parseInt(p.preco) || 0), 0).toLocaleString('pt-BR')} MT</p>
+                `;
+            } else if (tipo === 'servicos') {
+                const servicosPorStatus = {
+                    pendente: servicosData.filter(s => !s.status || s.status === 'pendente').length,
+                    aprovado: servicosData.filter(s => s.status === 'aprovado').length,
+                    rejeitado: servicosData.filter(s => s.status === 'rejeitado').length
+                };
+                
+                conteudo = `
+                    <h6>🔧 Relatório de Serviços</h6>
+                    <p>Total de Serviços Cadastrados: ${servicosData.length}</p>
+                    <p>Serviços Pendentes: ${servicosPorStatus.pendente}</p>
+                    <p>Serviços Aprovados: ${servicosPorStatus.aprovado}</p>
+                    <p>Serviços Rejeitados: ${servicosPorStatus.rejeitado}</p>
+                    <hr>
+                    <h6>📋 Serviços Mais Recentes</h6>
+                    ${servicosData.slice(0, 5).map(s => `- ${s.titulo} (${s.preco} MT) - ${s.status || 'Pendente'}`).join('<br>')}
+                `;
+            }
+            
+            document.getElementById('conteudo-relatorio').innerHTML = conteudo;
+            document.getElementById('preview-relatorio').style.display = 'block';
+            relatorioAtual = conteudo;
+            
+            adicionarLog(`Relatório ${tipo} gerado com sucesso`, 'info');
+        }
+
+        function gerarRelatorioPersonalizado() {
+            const inicio = document.getElementById('relatorio-data-inicio').value;
+            const fim = document.getElementById('relatorio-data-fim').value;
+            
+            if (!inicio || !fim) {
+                alert('Selecione as datas de início e fim');
+                return;
+            }
+            
+            const pagamentosFiltrados = pagamentosData.filter(p => {
+                const dataPag = new Date(p.dataPagamento || p.data);
+                return dataPag >= new Date(inicio) && dataPag <= new Date(fim);
+            });
+            
+            const receitaPeriodo = pagamentosFiltrados.reduce((sum, p) => sum + (parseInt(p.preco) || 0), 0);
+            const config = JSON.parse(localStorage.getItem(STORAGE_CONFIG)) || { comissao: 10 };
+            
+            const conteudo = `
+                <h6>📅 Relatório Personalizado</h6>
+                <p>Período: ${new Date(inicio).toLocaleDateString('pt-BR')} - ${new Date(fim).toLocaleDateString('pt-BR')}</p>
+                <p>Total de Pagamentos no Período: ${pagamentosFiltrados.length}</p>
+                <p>Receita no Período: ${receitaPeriodo.toLocaleString('pt-BR')} MT</p>
+                <p>Comissão Estimada: ${(receitaPeriodo * config.comissao / 100).toLocaleString('pt-BR')} MT</p>
+                <hr>
+                <h6>📋 Detalhamento</h6>
+                ${pagamentosFiltrados.map(p => `- ${p.servico} - ${p.preco} MT (${p.metodoPagamento}) - ${new Date(p.dataPagamento || p.data).toLocaleDateString('pt-BR')}`).join('<br>')}
+            `;
+            
+            document.getElementById('conteudo-relatorio').innerHTML = conteudo;
+            document.getElementById('preview-relatorio').style.display = 'block';
+            relatorioAtual = conteudo;
+        }
+
+        function exportarRelatorio() {
+            const blob = new Blob([relatorioAtual], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `relatorio_shalumoplaces_${new Date().toISOString().slice(0,19)}.csv`;
+            link.click();
+            adicionarLog('Relatório exportado com sucesso', 'success');
+        }
+
+        // ===================== CONTEÚDO (BANNERS) =====================
+        function carregarBanners() {
+            const banners = JSON.parse(localStorage.getItem(STORAGE_BANNERS)) || [];
+            const container = document.getElementById('lista-banners');
+            
+            if (banners.length === 0) {
+                container.innerHTML = '<div class="p-3 border rounded-3 text-center bg-light small text-muted">Nenhum banner cadastrado</div>';
+                return;
+            }
+            
+            container.innerHTML = banners.map((b, i) => `
+                <div class="fade-in">
+                    <img src="${b.imagem}" class="img-fluid rounded-3 border mb-2" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'100%\' height=\'100%\'%3E%3Crect width=\'100%\' height=\'100%\' fill=\'%23e9ecef\'/%3E%3C/svg%3E'">
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-outline-danger w-100" onclick="removerBanner(${i})">Remover</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function processarSelecao(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('admin-preview').src = e.target.result;
+                    document.getElementById('admin-preview').classList.remove('d-none');
+                    document.getElementById('upload-placeholder').classList.add('d-none');
+                    document.getElementById('btn-enviar-admin').disabled = false;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function enviarConteudo() {
+            const imgSrc = document.getElementById('admin-preview').src;
+            const banners = JSON.parse(localStorage.getItem(STORAGE_BANNERS)) || [];
+            
+            banners.unshift({
+                id: Date.now(),
+                imagem: imgSrc,
+                data: new Date().toISOString()
+            });
+            
+            localStorage.setItem(STORAGE_BANNERS, JSON.stringify(banners.slice(0, 5)));
+            carregarBanners();
+            
+            document.getElementById('admin-preview').classList.add('d-none');
+            document.getElementById('upload-placeholder').classList.remove('d-none');
+            document.getElementById('btn-enviar-admin').disabled = true;
+            document.getElementById('admin-file').value = '';
+            
+            adicionarLog('Novo banner publicado', 'success');
+            alert('✅ Banner publicado com sucesso!');
+        }
+
+        function removerBanner(index) {
+            const banners = JSON.parse(localStorage.getItem(STORAGE_BANNERS)) || [];
+            banners.splice(index, 1);
+            localStorage.setItem(STORAGE_BANNERS, JSON.stringify(banners));
+            carregarBanners();
+            adicionarLog('Banner removido', 'info');
+        }
+
+        // ===================== CONFIGURAÇÕES =====================
+        function carregarConfiguracoes() {
+            const config = JSON.parse(localStorage.getItem(STORAGE_CONFIG)) || { comissao: 10, manutencao: false, limiteServicos: 10, prazoPagamento: 7 };
+            document.getElementById('config-comissao').value = config.comissao;
+            document.getElementById('config-manutencao').checked = config.manutencao || false;
+            document.getElementById('config-limite-servicos').value = config.limiteServicos || 10;
+            document.getElementById('config-prazo-pagamento').value = config.prazoPagamento || 7;
+        }
+
+        function salvarConfiguracoes() {
+            const config = {
+                comissao: parseFloat(document.getElementById('config-comissao').value),
+                manutencao: document.getElementById('config-manutencao').checked,
+                limiteServicos: parseInt(document.getElementById('config-limite-servicos').value),
+                prazoPagamento: parseInt(document.getElementById('config-prazo-pagamento').value)
+            };
+            localStorage.setItem(STORAGE_CONFIG, JSON.stringify(config));
+            adicionarLog('Configurações do sistema atualizadas', 'success');
+            alert('✅ Configurações salvas com sucesso!');
+            atualizarDashboards();
+        }
+
+        function limparDadosSistema() {
+            if (confirm('⚠️ ATENÇÃO! Isso irá apagar TODOS os dados do sistema. Esta ação é irreversível. Deseja continuar?')) {
+                localStorage.clear();
+                adicionarLog('Sistema foi resetado - todos os dados foram apagados', 'danger');
+                setTimeout(() => { location.reload(); }, 2000);
+            }
+        }
+
+        function fazerBackup() {
+            const dados = {
+                servicos: JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || [],
+                prestadores: JSON.parse(localStorage.getItem(STORAGE_PROFILE_PRESTADOR)) || [],
+                clientes: JSON.parse(localStorage.getItem(STORAGE_CLIENTE_PERFIL)) || [],
+                solicitacoes: JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [],
+                pagamentos: JSON.parse(localStorage.getItem(STORAGE_HISTORICO)) || [],
+                portfolio: JSON.parse(localStorage.getItem(STORAGE_PORTFOLIO)) || [],
+                chat: JSON.parse(localStorage.getItem(STORAGE_CHAT)) || [],
+                banners: JSON.parse(localStorage.getItem(STORAGE_BANNERS)) || [],
+                config: JSON.parse(localStorage.getItem(STORAGE_CONFIG)) || {},
+                dataBackup: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `shalumoplaces_backup_${new Date().toISOString().slice(0,19)}.json`;
+            link.click();
+            adicionarLog('Backup do sistema realizado', 'success');
+        }
+
+        function restaurarBackup(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const dados = JSON.parse(e.target.result);
+                        if (dados.servicos) localStorage.setItem(STORAGE_SERVICOS, JSON.stringify(dados.servicos));
+                        if (dados.prestadores) localStorage.setItem(STORAGE_PROFILE_PRESTADOR, JSON.stringify(dados.prestadores));
+                        if (dados.clientes) localStorage.setItem(STORAGE_CLIENTE_PERFIL, JSON.stringify(dados.clientes));
+                        if (dados.solicitacoes) localStorage.setItem(STORAGE_SOLICITACOES, JSON.stringify(dados.solicitacoes));
+                        if (dados.pagamentos) localStorage.setItem(STORAGE_HISTORICO, JSON.stringify(dados.pagamentos));
+                        if (dados.portfolio) localStorage.setItem(STORAGE_PORTFOLIO, JSON.stringify(dados.portfolio));
+                        if (dados.chat) localStorage.setItem(STORAGE_CHAT, JSON.stringify(dados.chat));
+                        if (dados.banners) localStorage.setItem(STORAGE_BANNERS, JSON.stringify(dados.banners));
+                        if (dados.config) localStorage.setItem(STORAGE_CONFIG, JSON.stringify(dados.config));
+                        
+                        adicionarLog('Backup restaurado com sucesso', 'success');
+                        alert('✅ Backup restaurado! A página será recarregada.');
+                        setTimeout(() => location.reload(), 1500);
+                    } catch (error) {
+                        alert('Erro ao restaurar backup: arquivo inválido');
+                    }
+                };
+                reader.readAsText(input.files[0]);
+            }
+        }
+
+        // ===================== LOGS DO SISTEMA =====================
+        function adicionarLog(mensagem, tipo) {
+            const logs = JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOG)) || [];
+            logs.unshift({ mensagem, tipo, data: new Date().toISOString() });
+            localStorage.setItem(STORAGE_ADMIN_LOG, JSON.stringify(logs.slice(0, 50)));
+            carregarLogs();
+        }
+
+        function carregarLogs() {
+            const logs = JSON.parse(localStorage.getItem(STORAGE_ADMIN_LOG)) || [];
+            const container = document.getElementById('log-container');
+            
+            if (logs.length === 0) {
+                container.innerHTML = '<div class="small text-muted text-center">Nenhum log disponível</div>';
+                return;
+            }
+            
+            container.innerHTML = logs.map(log => `
+                <div class="small border-bottom pb-2 mb-2 fade-in">
+                    <span class="indicator ${log.tipo === 'success' ? 'bg-success' : log.tipo === 'danger' ? 'bg-danger' : 'bg-info'}"></span>
+                    <span class="text-muted">${new Date(log.data).toLocaleString('pt-BR')}</span>
+                    <span> - ${log.mensagem}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

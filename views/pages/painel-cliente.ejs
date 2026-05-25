@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('../partials/header') %>
+    <title>Dashboard Cliente | Shalumoplaces</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <style>
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            background: #fff;
+            border-right: 1px solid #e5e5e5;
+            z-index: 1050;
+            padding: 2rem 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+        @media (max-width: 992px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebarMenu">
+        <div class="mb-5 px-2">
+            <h3 class="fw-bold text-danger mb-0" style="font-family: var(--font-secondary);">Shalumoplaces</h3>
+            <small class="text-muted fw-bold">PAINEL CLIENTE</small>
+        </div>
+        
+        <ul class="nav nav-pills flex-column" id="menuPrincipal">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#pills-home">Início</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-servicos">Explorar Serviços</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-portfolio">Portfólio</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-solicitacoes">Minhas Solicitações</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-historico">Histórico</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-chat">Mensagens</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#pills-configuracoes">Configurações</a></li>
+        </ul>
+
+        <div class="mt-auto pt-5">
+            <div class="p-3 bg-light rounded-3">
+                <p class="small fw-bold mb-1">📞 Suporte</p>
+                <p class="small text-muted mb-0">+258 84 000 0000</p>
+            </div>
+            <button onclick="logout()" class="btn btn-outline-secondary btn-sm w-100 mt-3 rounded-pill fw-bold"><i class="bi bi-box-arrow-right"></i> Terminar Sessão</button>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <!-- HEADER -->
+        <nav class="dash-header d-flex justify-content-between align-items-center sticky-top bg-white border-bottom p-3">
+            <button class="btn btn-light d-lg-none" onclick="toggleSidebar()">☰</button>
+            <h5 class="fw-bold mb-0 d-none d-md-block" id="header-nome">Bem-vindo, <%= user.nome %></h5>
+            <div class="d-flex align-items-center gap-3">
+                <img id="header-avatar" src="<%= user.foto_perfil || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="Avatar" class="avatar-placeholder" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">
+            </div>
+        </nav>
+
+        <!-- CONTEÚDO -->
+        <div class="tab-content p-3 p-md-5" id="contentPrincipal">
+            
+            <!-- ABA: INÍCIO -->
+            <div class="tab-pane fade show active" id="pills-home">
+                <h2 class="fw-bold mb-2">Bem-vindo de volta!</h2>
+                <p class="text-muted mb-4">Conheça os melhores profissionais em Maputo</p>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3"><div class="card border-0 p-4 shadow-sm"><h6 class="text-muted fw-bold">SOLICITAÇÕES</h6><h3 class="fw-bold text-danger" id="count-solicitacoes">0</h3></div></div>
+                    <div class="col-md-3"><div class="card border-0 p-4 shadow-sm"><h6 class="text-muted fw-bold">CONCLUÍDAS</h6><h3 class="fw-bold text-success" id="count-concluidas">0</h3></div></div>
+                    <div class="col-md-3"><div class="card border-0 p-4 shadow-sm"><h6 class="text-muted fw-bold">PENDENTES</h6><h3 class="fw-bold text-warning" id="count-pendentes">0</h3></div></div>
+                    <div class="col-md-3"><div class="card border-0 p-4 shadow-sm"><h6 class="text-muted fw-bold">TOTAL GASTO</h6><h3 class="fw-bold" id="total-gasto">0 MT</h3></div></div>
+                </div>
+
+                <h3 class="fw-bold mb-4">Serviços Destacados</h3>
+                <div class="row g-4" id="servicos-destaque"></div>
+            </div>
+
+            <!-- ABA: EXPLORAR SERVIÇOS -->
+            <div class="tab-pane fade" id="pills-servicos">
+                <h2 class="fw-bold mb-4">Encontrar Profissionais</h2>
+                <div class="filter-section">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><div class="filter-group"><label>🔍 Buscar Serviço</label><input type="text" id="filtro-busca" placeholder="Ex: Eletricista, Pintor..." onkeyup="aplicarFiltros()"></div></div>
+                        <div class="col-md-4"><div class="filter-group"><label>📍 Localização</label><select id="filtro-localizacao" onchange="aplicarFiltros()"><option value="">Todas as regiões</option><option value="Natite">Natite</option><option value="Expansão">Expansão</option><option value="Cariacó">Cariacó</option><option value="Paquitequete">Paquitequete</option><option value="Alto Gingone">Alto Gingone</option><option value="Josina Machel">Josina Machel</option><option value="Muxara">Muxara</option><option value="Mahate">Mahate</option><option value="Chuiba">Chuiba</option><option value="Maunane">Maunane</option></select></div></div>
+                        <div class="col-md-4"><div class="filter-group"><label>💰 Preço Máximo</label><input type="number" id="filtro-preco" placeholder="Ex: 5000" onkeyup="aplicarFiltros()"></div></div>
+                    </div>
+                    <div class="row g-3"><div class="col-md-8"><div class="filter-group"><label>&nbsp;</label><div class="filter-buttons w-100"><button class="btn btn-danger" onclick="aplicarFiltros()">🔍 Buscar</button><button class="btn btn-outline-secondary" onclick="limparFiltros()">↺ Limpar</button></div></div></div></div>
+                </div>
+                <div id="resultados-servicos"></div>
+            </div>
+
+            <!-- ABA: PORTFÓLIO -->
+            <div class="tab-pane fade" id="pills-portfolio">
+                <h2 class="fw-bold mb-4">Portfólio dos Profissionais</h2>
+                <div id="galeria-portfolio-cliente" class="row g-4"></div>
+            </div>
+
+            <!-- ABA: MINHAS SOLICITAÇÕES -->
+            <div class="tab-pane fade" id="pills-solicitacoes">
+                <h2 class="fw-bold mb-4">Minhas Solicitações</h2>
+                <div id="lista-minhas-solicitacoes"></div>
+            </div>
+
+            <!-- ABA: HISTÓRICO -->
+            <div class="tab-pane fade" id="pills-historico">
+                <h2 class="fw-bold mb-4">Histórico de Serviços</h2>
+                <div id="lista-historico"></div>
+            </div>
+
+            <!-- ABA: MENSAGENS -->
+            <div class="tab-pane fade" id="pills-chat">
+                <h2 class="fw-bold mb-4">Mensagens</h2>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-4 border-end bg-light d-none d-md-block">
+                            <div class="p-3 border-bottom small fw-bold text-muted">CONVERSAS</div>
+                            <div class="list-group list-group-flush" id="lista-conversas"></div>
+                        </div>
+                        <div class="col-md-8 chat-window" style="height: 60vh; display: flex; flex-direction: column; background: #fff;">
+                            <div class="chat-messages" id="chatWindowCliente" style="flex-grow:1; overflow-y:auto; padding:20px; background:#f9f9fb; display:flex; flex-direction:column; gap:10px;">
+                                <div class="message received fade-in" style="max-width:75%; padding:12px 16px; border-radius:18px; align-self:flex-start;">Selecione uma conversa para começar</div>
+                            </div>
+                            <div class="p-3 border-top"><form onsubmit="handleChatCliente(event)" class="d-flex gap-2"><input type="text" id="chatInputCliente" class="form-control border-0 bg-light" placeholder="Escreva sua mensagem..." autocomplete="off"><button class="btn btn-danger px-4 rounded-3 fw-bold">Enviar</button></form></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: CONFIGURAÇÕES -->
+            <div class="tab-pane fade" id="pills-configuracoes">
+                <h2 class="fw-bold mb-4">Configurações de Perfil</h2>
+
+                <div class="alert alert-success d-none" id="alertaSucesso">
+                    ✅ Perfil atualizado com sucesso!
+                </div>
+
+                <div class="profile-section mb-4 bg-white p-4 rounded-4 shadow-sm">
+                    <h5 class="fw-bold mb-4 text-center">Foto de Perfil</h5>
+                    <div class="profile-avatar-upload text-center">
+                        <img id="previewAvatar" src="<%= user.foto_perfil || 'https://cdn-icons-png.flaticon.com/512/149/149071.png' %>" alt="Avatar" style="width:120px; height:120px; border-radius:50%; object-fit:cover; border:4px solid var(--brand-red);">
+                        <div class="mt-3">
+                            <label class="btn btn-outline-danger btn-sm">
+                                Alterar Foto
+                                <input type="file" id="inputFotoPerfil" accept="image/*" onchange="atualizarFotoPerfilCliente(this)" style="display:none;">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section bg-white p-4 rounded-4 shadow-sm">
+                    <h5 class="fw-bold mb-4">Informações Pessoais</h5>
+                    <form onsubmit="salvarConfiguracoesCliente(event)" id="formConfiguracao">
+                        <div class="form-group-profile mb-3">
+                            <label for="nomeCliente" class="form-label fw-bold small text-muted">Nome Completo</label>
+                            <input type="text" id="nomeCliente" class="form-control" value="<%= user.nome %>" placeholder="Ex: Adamo Manuel" required>
+                        </div>
+                        <div class="form-group-profile mb-4">
+                            <label for="telefoneCliente" class="form-label fw-bold small text-muted">WhatsApp / Telefone</label>
+                            <input type="text" id="telefoneCliente" class="form-control" value="<%= user.telefone || '' %>" placeholder="Ex: +258 840000000" required>
+                        </div>
+                        <div class="btn-group-perfil"><button type="submit" class="btn btn-danger btn-lg w-100">💾 Salvar Alterações</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <footer class="p-3 bg-white border-top text-center mt-auto"><small class="text-muted">© 2026 Shalumoplaces Moçambique. Todos os direitos reservados.</small></footer>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal fade" id="modalDetalhesPrestador" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content border-0 rounded-4"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Detalhes do Serviço</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="prestador-info p-4 text-white rounded-3 mb-4" style="background: linear-gradient(135deg, #dc3545, #c82333);"><div class="prestador-nome fw-bold h4" id="modal-prestador-nome">Carregando...</div><div class="prestador-especializacao" id="modal-prestador-especializacao">Serviço</div></div><div class="mb-4"><h5 class="fw-bold mb-3" id="modal-servico-titulo">Título do Serviço</h5><div class="card border-0 bg-light p-4 mb-3"><div class="row g-3"><div class="col-md-6"><p class="small text-muted fw-bold mb-1">PREÇO</p><p class="fw-bold h5" id="modal-servico-preco">0 MT</p></div><div class="col-md-6"><p class="small text-muted fw-bold mb-1">LOCALIZAÇÃO</p><p class="fw-bold" id="modal-servico-local">Local</p></div><div class="col-md-6"><p class="small text-muted fw-bold mb-1">HORÁRIO</p><p class="fw-bold" id="modal-servico-horario">00:00 - 00:00</p></div><div class="col-md-6"><p class="small text-muted fw-bold mb-1">DIAS DISPONÍVEIS</p><p class="fw-bold" id="modal-servico-dias">-</p></div></div></div><p class="small text-muted fw-bold mb-2">DESCRIÇÃO</p><p class="text-muted" id="modal-servico-descricao">Descrição do serviço</p></div><div class="d-grid gap-2"><button class="btn btn-danger btn-lg rounded-3 fw-bold" onclick="abrirSolicitacaoOrcamento()">📝 Solicitar Orçamento</button></div></div></div></div></div>
+
+    <div class="modal fade" id="modalSolicitarOrcamento" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4"><div class="modal-header border-0"><h5 class="modal-title fw-bold">Solicitar Serviço</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form onsubmit="enviarSolicitacao(event)" id="formSolicitacao"><input type="hidden" id="prestador-id"><div class="mb-3"><label class="form-label small fw-bold">Profissional</label><input type="text" class="form-control bg-light border-0" id="solicitacao-prestador" readonly></div><div class="mb-3"><label class="form-label small fw-bold">Serviço</label><input type="text" class="form-control bg-light border-0" id="solicitacao-servico" readonly></div><div class="mb-3"><label class="form-label small fw-bold">Descrição Adicional</label><textarea class="form-control bg-light border-0" id="solicitacao-descricao" rows="3" placeholder="Descreva detalhes adicionais..." required></textarea></div><div class="mb-3"><label class="form-label small fw-bold">Localização</label><select class="form-select bg-light border-0" id="solicitacao-local" required><option value="">Selecione um local...</option><option value="Natite">Natite</option><option value="Expansão">Expansão</option><option value="Cariacó">Cariacó</option><option value="Paquitequete">Paquitequete</option><option value="Alto Gingone">Alto Gingone</option><option value="Josina Machel">Josina Machel</option><option value="Muxara">Muxara</option><option value="Mahate">Mahate</option><option value="Chuiba">Chuiba</option><option value="Maunane">Maunane</option></select></div><div class="mb-4"><label class="form-label small fw-bold">Data Preferida</label><input type="date" class="form-control bg-light border-0" id="solicitacao-data" required></div><button type="submit" class="btn btn-danger btn-lg w-100 rounded-3 fw-bold">Enviar Solicitação</button></form></div></div></div></div>
+
+    <%- include('../partials/scripts') %>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebarMenu').classList.toggle('show');
+        }
+    </script>
+</body>
+</html>

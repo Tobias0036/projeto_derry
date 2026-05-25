@@ -1,0 +1,44 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top border-bottom shadow-sm">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center fw-bold text-dark" href="/">
+            <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+            <span>Shalumoplaces</span>
+        </a>
+
+        <!-- Botão Mobile -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navRespon">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Links e Ações -->
+        <div class="collapse navbar-collapse" id="navRespon">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item"><a class="nav-link fw-medium text-dark" href="/#features">Vantagens</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium text-dark" href="/#servicos">Explorar</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium text-dark" href="/about">Sobre</a></li>
+            </ul>
+            
+            <div class="d-grid d-lg-flex align-items-center gap-3">
+                <% if (locals.user) { %>
+                    <span class="navbar-text me-2 small text-muted">
+                        Olá, <strong><%= user.nome %></strong>
+                    </span>
+                    <% if (user.tipo === 'cliente') { %>
+                        <a href="/painel-cliente" class="btn btn-outline-danger px-3 rounded-pill fw-bold">Painel Cliente</a>
+                    <% } else if (user.tipo === 'prestador') { %>
+                        <a href="/painel-prestador" class="btn btn-outline-danger px-3 rounded-pill fw-bold">Painel Prestador</a>
+                    <% } else if (user.tipo === 'admin') { %>
+                        <a href="/admin-dashboard" class="btn btn-dark px-3 rounded-pill fw-bold">Console Admin</a>
+                    <% } %>
+                    <button onclick="logout()" class="btn btn-link text-decoration-none text-muted p-0"><i class="bi bi-box-arrow-right"></i> Sair</button>
+                <% } else { %>
+                    <a href="/login" class="nav-link fw-medium text-dark"><i class="bi bi-person me-1"></i> Entrar</a>
+                    <button type="button" class="btn btn-danger px-4 rounded-pill shadow-sm fw-bold" data-bs-toggle="modal" data-bs-target="#modalCadastro">
+                        Começar
+                    </button>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</nav>

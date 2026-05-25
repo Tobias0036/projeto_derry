@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Prestador | Shalumoplaces</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-red: #dc3545;
+            --brand-dark: #1d1d1f;
+            --bg-light: #f5f5f7;
+            --sidebar-width: 280px;
+            --font-primary: 'Open Sans', sans-serif;
+            --font-secondary: 'Poppins', sans-serif;
+            --radius-lg: 24px;
+            --radius-md: 12px;
+        }
+
+        body { background-color: var(--bg-light); font-family: var(--font-primary); color: var(--brand-dark); margin: 0; overflow-x: hidden; }
+        .sidebar { width: var(--sidebar-width); height: 100vh; position: fixed; left: 0; top: 0; background: #fff; border-right: 1px solid #e5e5e5; z-index: 1050; padding: 2rem 1.5rem; transition: transform 0.3s ease; }
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; transition: margin-left 0.3s ease; }
+        @media (max-width: 992px) { .sidebar { transform: translateX(-100%); } .sidebar.active { transform: translateX(0); } .main-content { margin-left: 0; } }
+        .nav-pills .nav-link { color: #444; font-family: var(--font-secondary); font-weight: 500; border-radius: var(--radius-md); padding: 12px 15px; margin-bottom: 8px; }
+        .nav-pills .nav-link.active { background-color: var(--brand-red); color: white; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.2); }
+        .avatar-placeholder { width: 45px; height: 45px; background: #e9ecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #adb5bd; border: 2px solid #fff; object-fit: cover; }
+        .stat-card { border: none; border-radius: var(--radius-lg); padding: 25px; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        footer { background: #fff; padding: 1.5rem; border-top: 1px solid #eee; text-align: center; margin-top: auto; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .service-card { border: none; border-radius: var(--radius-lg); padding: 20px; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: all 0.3s ease; }
+        .service-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .service-badge { display: inline-block; background: #f0f0f0; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; margin-right: 8px; margin-bottom: 8px; }
+        .service-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; font-size: 0.85rem; }
+        .service-meta-item { display: flex; flex-direction: column; }
+        .service-meta-label { font-weight: 600; color: #666; font-size: 0.75rem; text-transform: uppercase; }
+        .service-meta-value { color: var(--brand-dark); margin-top: 4px; }
+        .service-actions { display: flex; gap: 8px; margin-top: 15px; }
+        .empty-state { text-align: center; padding: 60px 20px; background: #fff; border-radius: var(--radius-lg); border: 2px dashed #e0e0e0; }
+        .empty-state-icon { font-size: 3rem; margin-bottom: 20px; }
+        .chat-layout { display: flex; height: 60vh; background: #fff; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid #eee; }
+        .chat-sidebar { width: 30%; border-right: 1px solid #eee; background: #fdfdfd; overflow-y: auto; }
+        .chat-main { width: 70%; display: flex; flex-direction: column; }
+        @media (max-width: 768px) { .chat-sidebar { display: none; } .chat-main { width: 100%; } }
+        .chat-messages { flex-grow: 1; padding: 20px; overflow-y: auto; background: #f8f9fa; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 80%; padding: 12px 16px; border-radius: 18px; font-size: 0.9rem; }
+        .msg-in { background: #fff; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+        .msg-out { background: var(--brand-red); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-input-area { padding: 15px; background: #fff; border-top: 1px solid #eee; }
+        .solicitacao-card { background: #fff; border-radius: var(--radius-lg); padding: 20px; border-left: 5px solid #dc3545; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 15px; transition: all 0.3s ease; }
+        .solicitacao-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .solicitacao-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
+        .solicitacao-titulo { font-size: 1.1rem; font-weight: 700; color: var(--brand-dark); margin-bottom: 5px; }
+        .solicitacao-cliente { font-size: 0.9rem; color: #666; }
+        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .status-pendente { background-color: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+        .status-concluido { background-color: #d4edda; color: #155724; border: 1px solid #28a745; }
+        .solicitacao-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem; }
+        .info-item { display: flex; flex-direction: column; }
+        .info-label { font-weight: 600; color: #999; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 4px; }
+        .info-value { color: var(--brand-dark); font-weight: 500; }
+        .solicitacao-descricao { font-size: 0.95rem; color: #555; line-height: 1.6; margin-bottom: 15px; padding: 12px; background: #f8f9fa; border-radius: var(--radius-md); }
+        .solicitacao-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .status-select { border: 2px solid #e0e0e0; border-radius: var(--radius-md); padding: 6px 12px; font-size: 0.85rem; cursor: pointer; }
+        .tabs-solicitacoes { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #e0e0e0; }
+        .tab-solicitacao { padding: 12px 20px; border: none; background: none; cursor: pointer; font-weight: 600; color: #999; border-bottom: 3px solid transparent; transition: all 0.3s ease; }
+        .tab-solicitacao.active { color: var(--brand-red); border-bottom-color: var(--brand-red); }
+        .tabs-contador { background: #f0f0f0; padding: 4px 8px; border-radius: 50%; font-size: 0.75rem; margin-left: 5px; }
+        .profile-section { background: #fff; border-radius: var(--radius-lg); padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; }
+        .profile-avatar-upload { position: relative; width: 120px; height: 120px; margin: 0 auto 20px; }
+        .profile-avatar-upload img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--brand-red); }
+        .profile-avatar-upload .upload-badge { position: absolute; bottom: 0; right: 0; background: var(--brand-red); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; cursor: pointer; border: 3px solid #fff; }
+        .form-group-profile { margin-bottom: 20px; }
+        .form-group-profile label { font-weight: 600; font-size: 0.85rem; text-transform: uppercase; color: #666; margin-bottom: 8px; display: block; }
+        .form-group-profile input, .form-group-profile textarea { border: 2px solid #e0e0e0; border-radius: var(--radius-md); padding: 12px 15px; width: 100%; }
+        .btn-group-perfil { display: flex; gap: 10px; margin-top: 30px; }
+        .portfolio-item { background: #fff; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .portfolio-image { width: 100%; height: 250px; object-fit: cover; }
+        .portfolio-content { padding: 20px; }
+        .upload-area { background: #fff; border-radius: var(--radius-lg); padding: 40px 20px; text-align: center; border: 2px dashed #dc3545; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="mb-5 px-2">
+            <h3 class="fw-bold text-danger mb-0" style="font-family: var(--font-secondary);">Shalumoplaces</h3>
+            <small class="text-muted fw-bold">PAINEL PRESTADOR</small>
+        </div>
+        <ul class="nav nav-pills flex-column" id="menu">
+            <li class="nav-item"><a class="nav-link active" data-bs-toggle="pill" href="#dash">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#servicos">Meus Serviços</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#portfolio">Portfólio</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#solicitacoes">Solicitações</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#chat">Chat</a></li>
+            <li class="nav-item"><a class="nav-link" data-bs-toggle="pill" href="#perfil">Configurações</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        <nav class="navbar px-4 py-3 bg-white border-bottom sticky-top">
+            <div class="container-fluid p-0">
+                <button class="btn btn-light d-lg-none me-3" onclick="toggleSidebar()">☰</button>
+                <h5 class="fw-bold mb-0 d-none d-sm-block" id="header-nome">Olá, Manuel Silva</h5>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <img id="header-avatar" src="" alt="Avatar" class="avatar-placeholder" style="width: 45px; height: 45px; border-radius: 50%; object-fit: cover;">
+                </div>
+            </div>
+        </nav>
+
+        <div class="tab-content p-3 p-md-5">
+            
+            <div class="tab-pane fade show active" id="dash">
+                <h2 class="fw-bold mb-4">Dashboard</h2>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4"><div class="stat-card"><p class="text-muted small fw-bold">GANHOS (MT)</p><h3 class="fw-bold m-0" id="total-ganhos">0</h3></div></div>
+                    <div class="col-md-4"><div class="stat-card"><p class="text-muted small fw-bold">SERVIÇOS ATIVOS</p><h3 class="fw-bold m-0" id="count-servicos">0</h3></div></div>
+                    <div class="col-md-4"><div class="stat-card"><p class="text-muted small fw-bold">SOLICITAÇÕES PENDENTES</p><h3 class="fw-bold m-0" id="count-pendentes">0</h3></div></div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="servicos">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold">Meus Serviços</h2>
+                    <button class="btn btn-danger rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalServico">+ Criar</button>
+                </div>
+                <div id="lista-servicos" class="row g-4"></div>
+            </div>
+
+            <div class="tab-pane fade" id="portfolio">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="fw-bold">Portfólio</h2>
+                    <button class="btn btn-danger rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#modalPortfolio">+ Adicionar</button>
+                </div>
+                <div id="galeria-portfolio" class="row g-4"></div>
+            </div>
+
+            <div class="tab-pane fade" id="solicitacoes">
+                <h2 class="fw-bold mb-4">Solicitações Recebidas</h2>
+                <div class="tabs-solicitacoes">
+                    <button class="tab-solicitacao active" onclick="filtrarSolicitacoes('todos', this)">Todas <span class="tabs-contador" id="contador-todos">0</span></button>
+                    <button class="tab-solicitacao" onclick="filtrarSolicitacoes('pendente', this)">Pendentes <span class="tabs-contador" id="contador-pendentes">0</span></button>
+                    <button class="tab-solicitacao" onclick="filtrarSolicitacoes('concluido', this)">Concluídas <span class="tabs-contador" id="contador-concluidos">0</span></button>
+                </div>
+                <div id="lista-solicitacoes"></div>
+            </div>
+
+            <div class="tab-pane fade" id="chat">
+                <h2 class="fw-bold mb-4">Mensagens</h2>
+                <div class="chat-layout">
+                    <div class="chat-sidebar">
+                        <div class="p-3 border-bottom small fw-bold text-muted">CLIENTES</div>
+                        <div class="list-group list-group-flush" id="lista-conversas-prestador"></div>
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-messages" id="chatBoxPrestador"></div>
+                        <div class="chat-input-area">
+                            <form onsubmit="sendMsg(event)" class="d-flex gap-2">
+                                <input type="text" id="chatInput" class="form-control border-0 bg-light px-3" placeholder="Escreva sua resposta..." autocomplete="off">
+                                <button class="btn btn-danger px-4 rounded-3">Enviar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="perfil">
+                <h2 class="fw-bold mb-4">Configurações de Perfil</h2>
+                <div class="profile-section">
+                    <h5 class="fw-bold mb-4 text-center">Foto de Perfil</h5>
+                    <div class="profile-avatar-upload">
+                        <img id="previewAvatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23e9ecef'/%3E%3Ctext x='50%25' y='50%25' font-size='48' fill='%23adb5bd' text-anchor='middle' dy='.3em'%3E%3F%3C/text%3E%3C/svg%3E" alt="Avatar">
+                        <label class="upload-badge">📷<input type="file" id="inputFotoPerfil" accept="image/*" onchange="atualizarFotoPerfil(this)" style="display:none;"></label>
+                    </div>
+                </div>
+                <div class="profile-section">
+                    <form onsubmit="salvarConfiguracoesProfile(event)">
+                        <div class="form-group-profile"><label>Nome Profissional</label><input type="text" id="nomeProfissional" class="form-control" required></div>
+                        <div class="form-group-profile"><label>WhatsApp</label><input type="text" id="whatsappPerfil" class="form-control" placeholder="+258 840000000" required></div>
+                        <div class="form-group-profile"><label>Bio</label><textarea id="bioPerfil" class="form-control" rows="4"></textarea></div>
+                        <div class="btn-group-perfil"><button type="submit" class="btn btn-danger flex-grow-1">💾 Salvar</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <footer><small class="text-muted">© 2026 Shalumoplaces Moçambique</small></footer>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal fade" id="modalServico" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 rounded-4 p-4"><div class="modal-header border-0 pb-0"><h5 class="fw-bold">Novo Serviço</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form onsubmit="addServ(event)"><div class="mb-3"><label class="small fw-bold">Título</label><input type="text" id="servico-titulo" class="form-control bg-light border-0" required></div><div class="mb-3"><label class="small fw-bold">Descrição</label><textarea id="servico-descricao" class="form-control bg-light border-0" rows="3" required></textarea></div><div class="mb-3"><label class="small fw-bold">Preço (MT)</label><input type="number" id="servico-preco" class="form-control bg-light border-0" required></div><div class="mb-3"><label class="small fw-bold">Local</label><select id="servico-local" class="form-select bg-light border-0" required><option value="">Selecionar</option><option value="Natite">Natite</option><option value="Expansão">Expansão</option><option value="Cariacó">Cariacó</option><option value="Paquitequete">Paquitequete</option><option value="Alto Gingone">Alto Gingone</option><option value="Josina Machel">Josina Machel</option><option value="Muxara">Muxara</option><option value="Mahate">Mahate</option><option value="Chuiba">Chuiba</option><option value="Maunane">Maunane</option></select></div><div class="mb-3"><label class="small fw-bold">Horário</label><div class="d-flex gap-2"><input type="time" id="servico-hora-inicio" class="form-control bg-light border-0" required><span>até</span><input type="time" id="servico-hora-fim" class="form-control bg-light border-0" required></div></div><div class="mb-4"><label class="small fw-bold d-block mb-2">Dias</label><div class="d-flex flex-wrap gap-2"><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Segunda" id="seg"><label for="seg">Segunda</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Terça" id="ter"><label for="ter">Terça</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Quarta" id="qua"><label for="qua">Quarta</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Quinta" id="qui"><label for="qui">Quinta</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Sexta" id="sex"><label for="sex">Sexta</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Sábado" id="sab"><label for="sab">Sábado</label></div><div class="form-check"><input class="form-check-input dias-semana" type="checkbox" value="Domingo" id="dom"><label for="dom">Domingo</label></div></div></div><button type="submit" class="btn btn-danger w-100 py-3 rounded-3">Publicar</button></form></div></div></div></div>
+
+    <div class="modal fade" id="modalPortfolio" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 rounded-4 p-4"><div class="modal-header border-0 pb-0"><h5 class="fw-bold">Adicionar ao Portfólio</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form onsubmit="adicionarPortfolio(event)"><div class="mb-4"><label class="small fw-bold d-block mb-2">Foto</label><div class="upload-area" onclick="document.getElementById('inputPortfolioImg').click()"><div class="upload-area-icon">📸</div><div class="upload-area-text">Clique para selecionar uma foto</div><input type="file" id="inputPortfolioImg" accept="image/*" onchange="previewImagemPortfolio(this)" style="display:none;"></div><img id="previewPortfolioImg" src="" style="width:100%;border-radius:12px;margin-top:10px;display:none;"></div><div class="mb-4"><label class="small fw-bold">Descrição</label><textarea id="descricaoPortfolio" class="form-control bg-light border-0" rows="4" required></textarea></div><button type="submit" class="btn btn-danger w-100 py-3 rounded-3">Publicar</button></form></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // STORAGE KEYS UNIFICADAS
+        const STORAGE_SERVICOS = 'shalumoplaces_servicos';
+        const STORAGE_PROFILE = 'shalumoplaces_profile';
+        const STORAGE_PORTFOLIO = 'shalumoplaces_portfolio';
+        const STORAGE_SOLICITACOES = 'shalumoplaces_solicitacoes';
+        const STORAGE_CHAT = 'shalumoplaces_chat';
+
+        let conversaAtual = null;
+
+        const perfilPadrao = { nome: 'Manuel Silva', whatsapp: '840000000', bio: 'Eletricista certificado com 10 anos de experiência.', fotoPerfil: '' };
+
+        function carregarPerfil() {
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            document.getElementById('nomeProfissional').value = perfil.nome;
+            document.getElementById('whatsappPerfil').value = perfil.whatsapp;
+            document.getElementById('bioPerfil').value = perfil.bio;
+            if (perfil.fotoPerfil) document.getElementById('previewAvatar').src = perfil.fotoPerfil;
+            document.getElementById('header-avatar').src = perfil.fotoPerfil || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'45\' height=\'45\' viewBox=\'0 0 45 45\'%3E%3Crect width=\'45\' height=\'45\' fill=\'%23e9ecef\'/%3E%3C/svg%3E';
+            document.getElementById('header-nome').textContent = `Olá, ${perfil.nome}`;
+            return perfil;
+        }
+
+        function salvarConfiguracoesProfile(e) {
+            e.preventDefault();
+            const perfil = { nome: document.getElementById('nomeProfissional').value, whatsapp: document.getElementById('whatsappPerfil').value, bio: document.getElementById('bioPerfil').value, fotoPerfil: document.getElementById('previewAvatar').src };
+            localStorage.setItem(STORAGE_PROFILE, JSON.stringify(perfil));
+            document.getElementById('header-nome').textContent = `Olá, ${perfil.nome}`;
+            alert('Perfil atualizado!');
+        }
+
+        function atualizarFotoPerfil(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewAvatar').src = e.target.result;
+                    const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+                    perfil.fotoPerfil = e.target.result;
+                    localStorage.setItem(STORAGE_PROFILE, JSON.stringify(perfil));
+                    document.getElementById('header-avatar').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function carregarServicos() {
+            const servicos = JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || [];
+            const lista = document.getElementById('lista-servicos');
+            if (servicos.length === 0) { lista.innerHTML = `<div class="col-12"><div class="empty-state"><div class="empty-state-icon">📋</div><h5>Nenhum Serviço</h5><button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalServico">+ Criar</button></div></div>`; atualizarContador(); return; }
+            lista.innerHTML = '';
+            servicos.forEach((s, i) => { lista.innerHTML += `<div class="col-lg-6"><div class="service-card"><div class="d-flex justify-content-between"><div><h5 class="fw-bold">${s.titulo}</h5><p class="text-muted small">${s.descricao}</p></div><span class="badge bg-danger">${s.preco} MT</span></div><div class="service-badge">${s.local}</div><div class="service-meta"><div><span class="service-meta-label">Horário</span><span class="service-meta-value">${s.horaInicio} - ${s.horaFim}</span></div><div><span class="service-meta-label">Dias</span><span class="service-meta-value">${(s.dias || []).join(', ')}</span></div></div><div class="service-actions"><button class="btn btn-sm btn-outline-danger" onclick="deletarServico(${i})">Excluir</button></div></div></div>`; });
+            atualizarContador();
+        }
+
+        function addServ(e) {
+            e.preventDefault();
+            const dias = Array.from(document.querySelectorAll('.dias-semana:checked')).map(el => el.value);
+            if (dias.length === 0) { alert('Selecione pelo menos um dia'); return; }
+            const novoServico = { id: Date.now(), titulo: document.getElementById('servico-titulo').value, descricao: document.getElementById('servico-descricao').value, preco: document.getElementById('servico-preco').value, local: document.getElementById('servico-local').value, horaInicio: document.getElementById('servico-hora-inicio').value, horaFim: document.getElementById('servico-hora-fim').value, dias: dias };
+            const servicos = JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || [];
+            servicos.push(novoServico);
+            localStorage.setItem(STORAGE_SERVICOS, JSON.stringify(servicos));
+            bootstrap.Modal.getInstance(document.getElementById('modalServico')).hide();
+            carregarServicos();
+        }
+
+        function deletarServico(i) { if(confirm('Deletar?')){ const servicos = JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || []; servicos.splice(i,1); localStorage.setItem(STORAGE_SERVICOS, JSON.stringify(servicos)); carregarServicos(); } }
+
+        function carregarPortfolio() {
+            const portfolio = JSON.parse(localStorage.getItem(STORAGE_PORTFOLIO)) || [];
+            const galeria = document.getElementById('galeria-portfolio');
+            if (portfolio.length === 0) { galeria.innerHTML = `<div class="col-12"><div class="empty-state"><div class="empty-state-icon">🎨</div><h5>Portfólio vazio</h5><button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalPortfolio">+ Adicionar</button></div></div>`; return; }
+            galeria.innerHTML = '';
+            portfolio.forEach((item, i) => { galeria.innerHTML += `<div class="col-md-6 col-lg-4"><div class="portfolio-item"><img src="${item.imagem}" class="portfolio-image"><div class="portfolio-content"><p>${item.descricao}</p><button class="btn btn-sm btn-outline-danger" onclick="deletarPortfolio(${i})">Excluir</button></div></div></div>`; });
+        }
+
+        function previewImagemPortfolio(input) { if(input.files && input.files[0]){ const reader = new FileReader(); reader.onload = function(e){ document.getElementById('previewPortfolioImg').src = e.target.result; document.getElementById('previewPortfolioImg').style.display = 'block'; }; reader.readAsDataURL(input.files[0]); } }
+
+        function adicionarPortfolio(e) {
+            e.preventDefault();
+            const img = document.getElementById('previewPortfolioImg').src;
+            if (!img || img.includes('data:image/svg')) { alert('Selecione uma imagem'); return; }
+            const novoItem = { id: Date.now(), imagem: img, descricao: document.getElementById('descricaoPortfolio').value };
+            const portfolio = JSON.parse(localStorage.getItem(STORAGE_PORTFOLIO)) || [];
+            portfolio.push(novoItem);
+            localStorage.setItem(STORAGE_PORTFOLIO, JSON.stringify(portfolio));
+            bootstrap.Modal.getInstance(document.getElementById('modalPortfolio')).hide();
+            carregarPortfolio();
+        }
+
+        function deletarPortfolio(i) { if(confirm('Deletar?')){ const portfolio = JSON.parse(localStorage.getItem(STORAGE_PORTFOLIO)) || []; portfolio.splice(i,1); localStorage.setItem(STORAGE_PORTFOLIO, JSON.stringify(portfolio)); carregarPortfolio(); } }
+
+        function carregarSolicitacoes() {
+            const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [];
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            const minhasSolicitacoes = solicitacoes.filter(s => s.prestador === perfil.nome);
+            atualizarContadoresSolicitacoes(minhasSolicitacoes);
+            filtrarSolicitacoes('todos');
+        }
+
+        function atualizarContadoresSolicitacoes(solicitacoes) {
+            document.getElementById('contador-todos').textContent = solicitacoes.length;
+            document.getElementById('contador-pendentes').textContent = solicitacoes.filter(s => s.status === 'pendente').length;
+            document.getElementById('contador-concluidos').textContent = solicitacoes.filter(s => s.status === 'concluido').length;
+            atualizarContador();
+        }
+
+        function filtrarSolicitacoes(filtro, btnEl) {
+            if (btnEl) document.querySelectorAll('.tab-solicitacao').forEach(t => t.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [];
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            let minhasSolicitacoes = solicitacoes.filter(s => s.prestador === perfil.nome);
+            if (filtro !== 'todos') minhasSolicitacoes = minhasSolicitacoes.filter(s => s.status === filtro);
+            const container = document.getElementById('lista-solicitacoes');
+            if (minhasSolicitacoes.length === 0) { container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><h5>Nenhuma solicitação</h5></div>`; return; }
+            container.innerHTML = '';
+            minhasSolicitacoes.forEach((sol, idx) => {
+                const originalIndex = solicitacoes.findIndex(s => s.id === sol.id);
+                container.innerHTML += `<div class="solicitacao-card"><div class="solicitacao-header"><div><div class="solicitacao-titulo">${sol.servico}</div><div class="solicitacao-cliente">👤 ${sol.cliente || 'Cliente'}</div></div><span class="status-badge ${sol.status === 'pendente' ? 'status-pendente' : 'status-concluido'}">${sol.status}</span></div><div class="solicitacao-info"><div><span class="info-label">Data</span><span class="info-value">${new Date(sol.data).toLocaleDateString('pt-BR')}</span></div><div><span class="info-label">Preço</span><span class="info-value">${sol.preco} MT</span></div></div><div class="solicitacao-descricao">${sol.descricao}</div><div class="solicitacao-actions"><select class="status-select" onchange="alterarStatusSolicitacao(${originalIndex}, this.value)"><option value="pendente" ${sol.status === 'pendente' ? 'selected' : ''}>⏳ Pendente</option><option value="concluido" ${sol.status === 'concluido' ? 'selected' : ''}>✅ Concluído</option></select><button class="btn btn-sm btn-outline-secondary" onclick="deletarSolicitacao(${originalIndex})">🗑️</button></div></div>`;
+            });
+        }
+
+        function alterarStatusSolicitacao(index, novoStatus) {
+            const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [];
+            solicitacoes[index].status = novoStatus;
+            localStorage.setItem(STORAGE_SOLICITACOES, JSON.stringify(solicitacoes));
+            carregarSolicitacoes();
+        }
+
+        function deletarSolicitacao(index) { if(confirm('Deletar?')){ const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || []; solicitacoes.splice(index,1); localStorage.setItem(STORAGE_SOLICITACOES, JSON.stringify(solicitacoes)); carregarSolicitacoes(); } }
+
+        function atualizarContador() {
+            const servicos = JSON.parse(localStorage.getItem(STORAGE_SERVICOS)) || [];
+            document.getElementById('count-servicos').innerText = servicos.length;
+            const solicitacoes = JSON.parse(localStorage.getItem(STORAGE_SOLICITACOES)) || [];
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            const pendentes = solicitacoes.filter(s => s.prestador === perfil.nome && s.status === 'pendente').length;
+            document.getElementById('count-pendentes').innerText = pendentes;
+            const concluidos = solicitacoes.filter(s => s.prestador === perfil.nome && s.status === 'concluido');
+            const totalGanhos = concluidos.reduce((sum, s) => sum + parseInt(s.preco || 0), 0);
+            document.getElementById('total-ganhos').innerText = totalGanhos.toLocaleString('pt-BR');
+        }
+
+        function carregarConversas() {
+            const chats = JSON.parse(localStorage.getItem(STORAGE_CHAT)) || [];
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            const clientes = [...new Set(chats.filter(c => c.destinatario === perfil.nome).map(c => c.remetente))];
+            const container = document.getElementById('lista-conversas-prestador');
+            if (clientes.length === 0) { container.innerHTML = '<p class="p-3 text-muted small">Nenhuma conversa</p>'; return; }
+            container.innerHTML = clientes.map(c => `<button class="list-group-item list-group-item-action p-3 border-0" onclick="selecionarConversaPrestador(\'${c}\', this)"><h6 class="fw-bold mb-1">${c}</h6><small class="text-muted">Clique para conversar</small></button>`).join('');
+            if (clientes.length > 0) selecionarConversaPrestador(clientes[0]);
+        }
+
+        function selecionarConversaPrestador(cliente, btnEl) {
+            if (btnEl) document.querySelectorAll('#lista-conversas-prestador button').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            conversaAtual = cliente;
+            carregarMensagensPrestador(cliente);
+        }
+
+        function carregarMensagensPrestador(cliente) {
+            const chats = JSON.parse(localStorage.getItem(STORAGE_CHAT)) || [];
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            const mensagens = chats.filter(c => (c.remetente === perfil.nome && c.destinatario === cliente) || (c.remetente === cliente && c.destinatario === perfil.nome)).sort((a,b) => a.timestamp - b.timestamp);
+            const box = document.getElementById('chatBoxPrestador');
+            if (mensagens.length === 0) { box.innerHTML = `<div class="msg msg-in">Olá! Como posso ajudar?</div>`; return; }
+            box.innerHTML = mensagens.map(msg => `<div class="msg ${msg.remetente === perfil.nome ? 'msg-out' : 'msg-in'}">${msg.texto}</div>`).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendMsg(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const texto = input.value.trim();
+            if (!texto || !conversaAtual) return;
+            const perfil = JSON.parse(localStorage.getItem(STORAGE_PROFILE)) || perfilPadrao;
+            const mensagem = { id: Date.now(), remetente: perfil.nome, destinatario: conversaAtual, texto: texto, timestamp: new Date().toISOString() };
+            const chats = JSON.parse(localStorage.getItem(STORAGE_CHAT)) || [];
+            chats.push(mensagem);
+            localStorage.setItem(STORAGE_CHAT, JSON.stringify(chats));
+            input.value = '';
+            carregarMensagensPrestador(conversaAtual);
+        }
+
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+
+        document.addEventListener('DOMContentLoaded', () => { carregarPerfil(); carregarServicos(); carregarPortfolio(); carregarSolicitacoes(); carregarConversas(); });
+    </script>
+</body>
+</html>

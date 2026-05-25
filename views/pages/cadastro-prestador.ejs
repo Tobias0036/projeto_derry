@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <%- include('../partials/header') %>
+    <title>Cadastro de Prestador | Shalumoplaces</title>
+    <link rel="stylesheet" href="/css/cadastro.css">
+</head>
+<body>
+
+    <div class="provider-container my-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Seja um Prestador</h2>
+            <p class="text-muted">Crie seu perfil profissional e comece a lucrar.</p>
+        </div>
+
+        <form id="providerForm" onsubmit="handleCadastroPrestador(event)">
+            <!-- Foto com Preview -->
+            <div class="profile-upload mb-4">
+                <img id="preview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar">
+                <label for="foto" class="btn-edit">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-camera-fill" viewBox="0 0 16 16">
+                        <path d="M10.5 8.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>
+                        <path d="M2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4H2zm.5 2a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm9 2.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z"/>
+                    </svg>
+                </label>
+                <input type="file" id="foto" name="foto" hidden accept="image/*" onchange="previewImage(event)">
+            </div>
+
+            <!-- Dados Básicos -->
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">Nome do Profissional/Empresa</label>
+                <input type="text" name="nome" id="nome" class="form-control form-control-lg bg-light border-0" placeholder="Ex: Dercio Anly" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">E-mail Profissional</label>
+                <input type="email" name="email" id="email" class="form-control form-control-lg bg-light border-0" placeholder="contato@empresa.com" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">Senha de Acesso</label>
+                <input type="password" name="senha" id="senha" class="form-control form-control-lg bg-light border-0" placeholder="••••••••" minlength="6" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">Telefone (Moçambique)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-0 fw-bold">+258</span>
+                    <input type="tel" name="telefone" id="telefone" class="form-control form-control-lg bg-light border-0" placeholder="84XXXXXXX" required>
+                </div>
+            </div>
+
+            <!-- Bio / Biografia -->
+            <div class="mb-3">
+                <label class="form-label fw-bold small text-uppercase text-muted">Biografia / Descrição Curta</label>
+                <textarea name="bio" id="bio" class="form-control bg-light border-0" rows="3" placeholder="Fale sobre suas habilidades..."></textarea>
+            </div>
+
+            <!-- Seleção de Serviços -->
+            <div class="mb-4">
+                <label class="form-label fw-bold small text-uppercase text-muted">Qual serviço você oferece?</label>
+                
+                <select name="categoria_principal" class="form-select form-select-lg bg-light border-0 mb-3" id="select-servico" onchange="verificarOutro(this)" required>
+                    <option value="" selected disabled>Selecione uma categoria...</option>
+                    <option value="Limpeza Residencial/Comercial">Limpeza Residencial/Comercial</option>
+                    <option value="Eletricista">Eletricista</option>
+                    <option value="Canalizador">Canalizador (Picheleiro)</option>
+                    <option value="Design & Marketing">Design & Marketing</option>
+                    <option value="Fotografia & Vídeo">Fotografia & Vídeo</option>
+                    <option value="Construção & Obras">Construção & Obras</option>
+                    <option value="Informática & TI">Informática & TI</option>
+                    <option value="outro">Outro (Especificar...)</option>
+                </select>
+
+                <!-- Campo extra: Aparece apenas se "Outro" for selecionado -->
+                <div id="campo-outro" class="collapse">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-danger text-danger">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+                            </svg>
+                        </span>
+                        <input type="text" name="outro_categoria" id="outro_categoria" class="form-control border-danger" placeholder="Digite o nome do seu serviço profissional">
+                    </div>
+                    <small class="text-danger mt-1">Este serviço será cadastrado na nossa base.</small>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 pt-3">
+                <button type="submit" id="btnCadastroPrestador" class="btn btn-danger btn-lg fw-bold rounded-3">Criar Perfil Profissional</button>
+                <a href="/" class="btn btn-link text-muted text-decoration-none">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <%- include('../partials/scripts') %>
+
+    <script>
+        // Preview da imagem
+        function previewImage(event) {
+            const reader = new FileReader();
+            reader.onload = function() {
+                document.getElementById('preview').src = reader.result;
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function verificarOutro(select) {
+            const campoOutro = document.getElementById('campo-outro');
+            const inputOutro = document.getElementById('outro_categoria');
+            
+            if (select.value === 'outro') {
+                campoOutro.classList.remove('collapse');
+                campoOutro.style.display = 'block';
+                
+                setTimeout(() => {
+                    inputOutro.focus();
+                    inputOutro.classList.add('is-invalid');
+                }, 50);
+                
+                inputOutro.setAttribute('required', 'required');
+            } else {
+                campoOutro.style.display = 'none';
+                inputOutro.removeAttribute('required');
+                inputOutro.value = ""; 
+            }
+        }
+
+        function handleCadastroPrestador(event) {
+            event.preventDefault();
+            // Call provider registration AJAX handler
+            registerPrestador(event.target);
+        }
+    </script>
+</body>
+</html>
